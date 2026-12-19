@@ -1,0 +1,3554 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>오타마톤 맞춤형 음계 시트지 생성기 v9 (커스텀 디자인 · 공유 링크 · SVG · 오타 감지)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --panel: #ffffff;
+    --border: #dce1e8;
+    --text: #1e242b;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --ok: #16a34a;
+    --warn: #d97706;
+    --danger: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 480px 1fr;
+    min-height: 100vh;
+  }
+  .sidebar {
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 18px;
+    overflow-y: auto;
+    max-height: 100vh;
+  }
+  h1 {
+    font-size: 18px;
+    margin: 0 0 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .save-badge {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #15803d;
+    background: #dcfce7;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0 0 14px;
+    line-height: 1.45;
+  }
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    background: #fafbfc;
+  }
+  .card.device-card {
+    background: linear-gradient(180deg, #ffffff 0%, #f5f3ff 100%);
+    border-color: #c4b5fd;
+  }
+  .card.eco-card {
+    background: linear-gradient(180deg, #f8fafc 0%, #f0fdf4 100%);
+    border-color: #bbf7d0;
+  }
+  .card.tuner-card {
+    background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
+    border-color: #bfdbfe;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #0f172a;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+  label.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+  }
+  input[type="number"], input[type="text"], select {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 12.5px;
+    background: #fff;
+    color: var(--text);
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    margin: 2px 0;
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  button {
+    cursor: pointer;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--text);
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  button:hover { background: #f1f5f9; }
+  button.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  button.primary:hover { background: var(--accent-hover); }
+  button.purple {
+    background: #7c3aed;
+    color: #fff;
+    border-color: #7c3aed;
+  }
+  button.purple:hover { background: #6d28d9; }
+  button.success {
+    background: #16a34a;
+    color: #fff;
+    border-color: #16a34a;
+  }
+  button.success:hover { background: #15803d; }
+  button.amber {
+    background: #fffbeb;
+    color: #b45309;
+    border-color: #fcd34d;
+  }
+  button.amber:hover { background: #fef3c7; }
+  button.danger {
+    color: #dc2626;
+    border-color: #fecaca;
+    background: #fef2f2;
+  }
+  button.danger:hover { background: #fee2e2; }
+  button.icon-btn {
+    padding: 3px 6px;
+    font-size: 11.5px;
+    line-height: 1.2;
+  }
+  button.target-active {
+    background: #2563eb;
+    color: #fff;
+    border-color: #1d4ed8;
+  }
+
+  /* Wrap Mode Box */
+  .wrap-box {
+    margin-top: 8px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+  }
+  .wrap-breakdown {
+    font-size: 11px;
+    font-weight: 700;
+    color: #1d4ed8;
+    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Multi-Device Tabs */
+  .device-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .device-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #334155;
+    transition: all 0.15s;
+  }
+  .device-tab:hover {
+    border-color: #8b5cf6;
+    background: #f5f3ff;
+  }
+  .device-tab.active {
+    background: #7c3aed;
+    color: #ffffff;
+    border-color: #6d28d9;
+    box-shadow: 0 2px 6px rgba(124, 58, 237, 0.25);
+  }
+  .device-tab .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.25);
+    flex-shrink: 0;
+  }
+  .device-tab .cnt-pill {
+    font-size: 10.5px;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.08);
+    color: #334155;
+  }
+  .device-tab.active .cnt-pill {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+  .device-tab.zero-copies { opacity: 0.62; }
+  .device-edit-bar {
+    display: grid;
+    grid-template-columns: 1fr 84px auto;
+    gap: 6px;
+    align-items: end;
+    padding-top: 8px;
+    border-top: 1px dashed #ddd6fe;
+  }
+
+  /* Tuner UI */
+  .tuner-display {
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .tuner-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+  }
+  .tuner-note {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: #94a3b8;
+    min-width: 110px;
+  }
+  .tuner-note.in-tune { color: #4ade80; }
+  .tuner-note.near-tune { color: #facc15; }
+  .tuner-note.off-tune { color: #f87171; }
+  .tuner-freq {
+    font-size: 12px;
+    color: #cbd5e1;
+    text-align: right;
+  }
+  .tuner-meter-wrap {
+    position: relative;
+    height: 18px;
+    background: #1e293b;
+    border-radius: 9px;
+    overflow: hidden;
+    margin: 6px 0 4px;
+    border: 1px solid #334155;
+  }
+  .tuner-center-zone {
+    position: absolute;
+    left: 42%;
+    width: 16%;
+    top: 0;
+    bottom: 0;
+    background: rgba(74, 222, 128, 0.22);
+    border-left: 1px dashed rgba(74, 222, 128, 0.5);
+    border-right: 1px dashed rgba(74, 222, 128, 0.5);
+  }
+  .tuner-center-line {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #4ade80;
+    transform: translateX(-50%);
+  }
+  .tuner-needle {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    width: 6px;
+    border-radius: 3px;
+    background: #94a3b8;
+    left: 50%;
+    transform: translateX(-50%);
+    transition: left 0.05s linear, background-color 0.1s;
+  }
+  .tuner-scale-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #94a3b8;
+  }
+  .level-section {
+    margin-top: 8px;
+    padding-top: 7px;
+    border-top: 1px solid #1e293b;
+  }
+  .level-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: #cbd5e1;
+    margin-bottom: 4px;
+  }
+  .level-bar-wrap {
+    position: relative;
+    height: 10px;
+    background: #1e293b;
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid #334155;
+  }
+  .level-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8 0%, #4ade80 55%, #facc15 80%, #ef4444 100%);
+    transition: width 0.04s linear;
+  }
+  .level-gate-marker {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #f43f5e;
+    left: 10%;
+    z-index: 2;
+    box-shadow: 0 0 4px rgba(244, 63, 94, 0.9);
+  }
+  .tuner-target-bar {
+    margin-top: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: #1e293b;
+    font-size: 11.5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    color: #e2e8f0;
+  }
+  .tuner-record-row {
+    display: grid;
+    grid-template-columns: 78px 90px 1fr;
+    gap: 6px;
+    align-items: end;
+    margin-top: 8px;
+  }
+  .mic-select-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    align-items: end;
+    margin-top: 8px;
+  }
+  .tuner-error {
+    display: none;
+    margin-top: 8px;
+    padding: 8px;
+    border-radius: 6px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+
+  /* Note Table */
+  .note-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    background: #fff;
+  }
+  .note-table th, .note-table td {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 4px 4px;
+    text-align: center;
+  }
+  .note-table th {
+    background: #f1f5f9;
+    font-weight: 700;
+    color: #334155;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  .note-table tr.row-target { background: #eff6ff; }
+  .note-table tr.row-flash { animation: flashRow 0.9s ease; }
+  @keyframes flashRow {
+    0% { background: #bbf7d0; }
+    100% { background: transparent; }
+  }
+  .note-table input[type="text"] { width: 52px; text-align: center; padding: 3px 4px; font-weight: 600; }
+  .note-table input[type="number"] { width: 64px; text-align: right; padding: 3px 4px; }
+  .empty-row {
+    padding: 20px 12px !important;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .checkbox-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11.5px;
+    margin-top: 8px;
+  }
+  .checkbox-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+  .calib-info {
+    font-size: 11px;
+    color: #2563eb;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+  .reuse-info {
+    font-size: 11px;
+    color: #15803d;
+    background: #dcfce7;
+    padding: 6px 8px;
+    border-radius: 6px;
+    margin-top: 8px;
+    line-height: 1.4;
+  }
+
+  /* Preview & Print Stage */
+  .stage {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: auto;
+  }
+  .toolbar {
+    width: 210mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .a4-sheet {
+    width: 210mm;
+    height: 297mm;
+    background: #ffffff;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    position: relative;
+    padding: 10mm 10mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .a4-sheet.align-left-mode { padding: 8mm 8mm; }
+  .sheet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 3mm;
+  }
+  .sheet-title {
+    font-size: 11pt;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+  }
+  .sheet-meta {
+    font-size: 7.8pt;
+    color: #475569;
+    margin-top: 1mm;
+  }
+  .strips-area {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+  }
+  .strips-area.left-aligned {
+    justify-content: flex-start;
+    align-items: flex-start;
+    padding-top: 3mm;
+  }
+  .strips-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8mm;
+  }
+  .strip-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .strip-top-tag {
+    font-size: 6.8pt;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 4.5mm;
+    max-width: 55mm;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+    line-height: 1.1;
+  }
+  .strip-top-tag.spacer { visibility: hidden; }
+  .reuse-cut-guide {
+    align-self: stretch;
+    border-left: 0.35mm dashed #94a3b8;
+    margin-left: 3mm;
+    padding-left: 2mm;
+    display: flex;
+    align-items: center;
+    writing-mode: vertical-rl;
+    font-size: 7pt;
+    color: #94a3b8;
+    letter-spacing: 0.5px;
+    user-select: none;
+  }
+  .sheet-footer {
+    display: flex;
+    justify-content: space-between;
+    font-size: 7.5pt;
+    color: #64748b;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 2mm;
+  }
+  .hidden-el { display: none !important; }
+
+
+
+  /* Custom Theme Color Pickers */
+  .custom-theme-box {
+    display: none;
+    margin-top: 8px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    background: #fefce8;
+    border: 1px solid #fde68a;
+  }
+  .color-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .color-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #475569;
+  }
+  .color-field input[type="color"] {
+    width: 100%;
+    height: 28px;
+    padding: 2px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  /* Wrap Custom Text & Image Controls */
+  .wrap-sub-box {
+    display: none;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #93c5fd;
+  }
+  .img-preview-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .img-thumb {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    object-fit: cover;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    display: none;
+  }
+
+  /* Note Anomaly Warning */
+  .note-table tr.row-warn {
+    background: #fffbeb;
+  }
+  .note-table tr.row-err {
+    background: #fef2f2;
+  }
+  .warn-badge {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #b45309;
+    cursor: help;
+    margin-left: 2px;
+  }
+  .anomaly-banner {
+    display: none;
+    margin-bottom: 8px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    color: #92400e;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  /* Share Toast */
+  .toast-msg {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #0f172a;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 9999;
+    max-width: 92vw;
+    text-align: center;
+  }
+  .toast-msg.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Mobile Tab Bar & A4 Auto-Scaler */
+  .mobile-tabs {
+    display: none;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 12px;
+    gap: 8px;
+    grid-template-columns: 1fr 1fr;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .mobile-tab-btn {
+    padding: 10px 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    text-align: center;
+  }
+  .mobile-tab-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+  .sheet-scaler-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  @media (max-width: 1024px) {
+    .mobile-tabs {
+      display: grid;
+    }
+    .app {
+      display: block;
+      min-height: calc(100vh - 56px);
+    }
+    .sidebar {
+      max-height: none;
+      overflow-y: visible;
+      border-right: none;
+      padding: 14px;
+      width: 100%;
+    }
+    .stage {
+      padding: 14px 10px 32px;
+      width: 100%;
+      overflow-x: hidden;
+    }
+    .toolbar {
+      width: 100%;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .toolbar .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .toolbar .btn-row button {
+      padding: 10px 8px;
+      font-size: 13px;
+    }
+    body.mobile-view-editor .stage {
+      display: none;
+    }
+    body.mobile-view-preview .sidebar {
+      display: none;
+    }
+    .a4-sheet {
+      transform-origin: top center;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .grid-3 {
+      grid-template-columns: 1fr 1fr;
+    }
+    .tuner-record-row {
+      grid-template-columns: 1fr 1fr;
+    }
+    .tuner-record-row button.success {
+      grid-column: 1 / -1;
+      height: 38px !important;
+      font-size: 13.5px;
+    }
+    .device-edit-bar {
+      grid-template-columns: 1fr 86px;
+    }
+    .device-edit-bar button.danger {
+      grid-column: 1 / -1;
+      height: 34px !important;
+    }
+    input[type="number"], input[type="text"], select {
+      font-size: 16px;
+      padding: 8px 9px;
+    }
+    .note-table input[type="text"] {
+      width: 54px;
+      font-size: 14px;
+      padding: 5px 4px;
+    }
+    .note-table input[type="number"] {
+      width: 68px;
+      font-size: 14px;
+      padding: 5px 4px;
+    }
+    button {
+      padding: 7px 10px;
+    }
+    .tuner-note {
+      font-size: 24px;
+    }
+  }
+
+  @media print {
+    @page { size: A4 portrait; margin: 0; }
+    html, body {
+      width: 210mm;
+      height: 297mm;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #fff !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .sidebar, .toolbar, .mobile-tabs { display: none !important; }
+    body.mobile-view-editor .stage, body.mobile-view-preview .stage { display: block !important; }
+    .sheet-scaler-wrap { width: 210mm !important; height: 297mm !important; overflow: visible !important; display: block !important; }
+    .app { display: block !important; }
+    .stage { padding: 0 !important; margin: 0 !important; display: block !important; }
+    .a4-sheet {
+      box-shadow: none !important;
+      margin: 0 !important;
+      width: 210mm !important;
+      height: 297mm !important;
+      transform: none !important;
+      page-break-after: avoid;
+    }
+  }
+</style>
+</head>
+<body class="mobile-view-editor">
+<nav class="mobile-tabs" id="mobileTabs">
+  <button type="button" class="mobile-tab-btn active" id="tabBtnEditor" onclick="setMobileView('editor')">⚙️ 설정 · 튜너</button>
+  <button type="button" class="mobile-tab-btn" id="tabBtnPreview" onclick="setMobileView('preview')">📄 A4 미리보기 · 인쇄</button>
+</nav>
+<div class="app">
+  <aside class="sidebar">
+    <h1>
+      <span>🎵 오타마톤 맞춤 시트지 v9</span>
+      <span class="save-badge" id="saveBadge">자동 저장됨</span>
+    </h1>
+    <p class="subtitle">한쪽 면 띠는 물론, 리본 센서 제외 <b>전체 둘레 랩핑(52mm)</b>으로 좌우 음계 + 뒷면 테마 디자인까지 한 번에 제작합니다.</p>
+
+    <!-- 0. MULTI-DEVICE PROFILE MANAGER -->
+    <div class="card device-card">
+      <div class="card-title">
+        <span>🎹 기기별 프로필 (줄마다 다른 측정값)</span>
+        <div class="btn-row">
+          <button type="button" class="purple" style="padding:3px 8px;font-size:11px;" onclick="addNewDevice()">+ 새 기기</button>
+          <button type="button" style="padding:3px 7px;font-size:11px;" onclick="duplicateActiveDevice()">복제</button>
+        </div>
+      </div>
+
+      <div class="device-tabs" id="deviceTabs"></div>
+
+      <div class="device-edit-bar">
+        <label class="field">
+          선택된 기기 이름
+          <input type="text" id="activeDeviceName" placeholder="예: 팩맨 디럭스" oninput="onDeviceMetaInput()" />
+        </label>
+        <label class="field">
+          출력 수량
+          <select id="activeDeviceCopies" onchange="onDeviceMetaInput()">
+            <option value="0">0장 (제외)</option>
+            <option value="1">1장</option>
+            <option value="2">2장</option>
+            <option value="3">3장</option>
+            <option value="4">4장</option>
+            <option value="5">5장</option>
+            <option value="6">6장</option>
+            <option value="7">7장</option>
+            <option value="8">8장</option>
+          </select>
+        </label>
+        <button type="button" class="danger" style="height:31px;" onclick="deleteActiveDevice()">삭제</button>
+      </div>
+    </div>
+
+    <!-- 1. ACTIVE DEVICE DESIGN & WRAP SETTINGS -->
+    <div class="card">
+      <div class="card-title">
+        <span>1. [<span id="activeDeviceTitle1">기기 1</span>] 형태 · 테마 · 크기 설정</span>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">
+          스티커 부착 형태
+          <select id="wrapMode" onchange="onWrapModeChange()">
+            <option value="wrap">🔄 전체 둘레 랩핑 (좌·우 음계 + 뒷면)</option>
+            <option value="single">📏 한쪽 면 띠 (기본 13mm)</option>
+          </select>
+        </label>
+        <label class="field">
+          에디션 테마
+          <select id="themeSelect">
+            <option value="pacman">팩맨 에디션 (Pac-Man)</option>
+            <option value="blue">오리지널 블루 (BLUE)</option>
+            <option value="white">스탠다드 화이트 (White)</option>
+            <option value="black">스탠다드 블랙 (Black)</option>
+            <option value="kirby">커비 에디션 (Kirby Pink)</option>
+            <option value="miku">하츠네 미쿠 (Miku Mint)</option>
+            <option value="gudetama">구데타마 에디션 (Egg Yellow)</option>
+            <option value="hellokitty">헬로키티 에디션 (Kitty Red)</option>
+            <option value="eva01">에반게리온 초호기 (EVA-01)</option>
+            <option value="doraemon">도라에몽 에디션 (Doraemon)</option>
+            <option value="kumamon">쿠마몬 에디션 (Kumamon)</option>
+            <option value="pikachu">피카츄 / 옐로우 (Yellow)</option>
+            <option value="ninja">닌자 에디션 (Ninja Stealth)</option>
+            <option value="retro">패미컴 / 레트로 (Retro)</option>
+            <option value="rainbow">레인보우 애니버서리</option>
+            <option value="custom">🎨 나만의 커스텀 색상</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- Custom Theme Color Pickers -->
+      <div class="custom-theme-box" id="customThemeBox">
+        <div style="font-size:11px; font-weight:700; color:#854d0e; margin-bottom:4px;">🎨 나만의 커스텀 색상 설정</div>
+        <div class="color-grid">
+          <label class="color-field">배경색<input type="color" id="ccBg" value="#1e293b" /></label>
+          <label class="color-field">온음 블록<input type="color" id="ccNaturalFill" value="#38bdf8" /></label>
+          <label class="color-field">온음 글자<input type="color" id="ccNaturalText" value="#0f172a" /></label>
+          <label class="color-field">반음 블록<input type="color" id="ccSharpFill" value="#0f172a" /></label>
+          <label class="color-field">반음 글자<input type="color" id="ccSharpText" value="#e2e8f0" /></label>
+          <label class="color-field">기준선/화살표<input type="color" id="ccLineColor" value="#facc15" /></label>
+        </div>
+      </div>
+
+      <!-- Wrap-specific options -->
+      <div class="wrap-box" id="wrapOptionsBox">
+        <div class="grid-2">
+          <label class="field">
+            전체 둘레 폭 (mm)
+            <input type="number" id="wrapTotalWidth" value="52" min="30" max="80" step="0.5" />
+          </label>
+          <label class="field">
+            뒷면 중앙 디자인 스타일
+            <select id="wrapBackStyle">
+              <option value="theme_art">테마 전용 일러스트 & 패턴</option>
+              <option value="custom_text">✏️ 커스텀 세로 문구 입력</option>
+              <option value="custom_image">🖼️ 내 이미지 업로드</option>
+              <option value="minimal_logo">심플 세로 로고 + 아이콘</option>
+              <option value="pattern">깔끔한 도트/스트라이프 패턴</option>
+              <option value="solid">단색 배경 (미니멀)</option>
+            </select>
+          </label>
+        </div>
+        <!-- Custom Vertical Text Controls -->
+        <div class="wrap-sub-box" id="wrapCustomTextBox">
+          <div class="grid-2">
+            <label class="field">
+              뒷면 커스텀 문구 (세로 출력)
+              <input type="text" id="wrapCustomText" placeholder="예: MY OTAMATONE" maxlength="36" />
+            </label>
+            <label class="field">
+              글자 크기 (<span id="wrapTextSizeVal">5.5</span>mm)
+              <input type="range" id="wrapCustomTextSize" min="3.0" max="10.0" step="0.5" value="5.5" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Custom Back Image Controls -->
+        <div class="wrap-sub-box" id="wrapCustomImageBox">
+          <div class="grid-2">
+            <label class="field">
+              이미지 맞춤 방식
+              <select id="wrapImageFit">
+                <option value="slice">꽉 채우기 (Crop)</option>
+                <option value="meet">비율 유지 (전체 보기)</option>
+              </select>
+            </label>
+            <label class="field">
+              이미지 투명도 (<span id="wrapImgOpacityVal">100</span>%)
+              <input type="range" id="wrapImageOpacity" min="20" max="100" step="5" value="100" />
+            </label>
+          </div>
+          <div class="img-preview-row">
+            <img id="wrapImgThumb" class="img-thumb" alt="미리보기" />
+            <button type="button" class="primary" style="font-size:11.5px;" onclick="document.getElementById('wrapImageInput').click()">🖼️ 이미지 선택</button>
+            <button type="button" class="danger" id="wrapImgClearBtn" style="font-size:11.5px; display:none;" onclick="clearWrapImage()">삭제</button>
+            <span id="wrapImgStatus" style="font-size:11px; color:#475569;">선택된 이미지 없음</span>
+            <input type="file" id="wrapImageInput" accept="image/*" style="display:none" onchange="onWrapImageUpload(event)" />
+          </div>
+        </div>
+
+        <div class="checkbox-row" style="margin-top:6px;">
+          <label><input type="checkbox" id="showWrapFoldLines" checked /> 좌/우 음계 경계 점선 표시</label>
+        </div>
+        <div class="wrap-breakdown" id="wrapBreakdown">
+          <span>구성: 좌 13mm(◀) | 중앙 26mm | 우 13mm(▶)</span>
+          <span>총 52mm</span>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:8px;">
+        <label class="field">
+          오타마톤 모델
+          <select id="modelPreset" onchange="applyModelPreset()">
+            <option value="deluxe">디럭스 (232mm)</option>
+            <option value="standard">스탠다드 (115mm)</option>
+            <option value="neo">네오 (125mm)</option>
+            <option value="custom">커스텀</option>
+          </select>
+        </label>
+        <label class="field">
+          전체 길이 (mm)
+          <input type="number" id="totalLength" value="230" min="80" max="265" step="0.5" />
+        </label>
+        <label class="field">
+          <span id="stripWidthLabel">좌/우 음계 폭 (mm)</span>
+          <input type="number" id="stripWidth" value="13" min="7" max="22" step="0.5" />
+        </label>
+      </div>
+
+      <div class="grid-3" style="margin-top:8px;">
+        <label class="field">
+          끝단 모양
+          <select id="capShapeSelect">
+            <option value="rect">직사각형 (랩핑 추천)</option>
+            <option value="capsule">둥근 모서리/반원형</option>
+          </select>
+        </label>
+        <label class="field" id="attachSideField">
+          줄기 부착 위치
+          <select id="attachSide">
+            <option value="left">줄기 왼쪽 (우측 ▶)</option>
+            <option value="right">줄기 오른쪽 (좌측 ◀)</option>
+            <option value="none">화살표 없음</option>
+          </select>
+        </label>
+        <label class="field">
+          계이름 표기
+          <select id="labelMode">
+            <option value="ko">한글 (레, 미, 파)</option>
+            <option value="en">영문 (D, E, F)</option>
+            <option value="both">영문+한글</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid-2" style="margin-top:8px;">
+        <label class="field">
+          하단 캐릭터 아이콘
+          <select id="iconMode">
+            <option value="theme">테마 전용 아이콘</option>
+            <option value="smile">기본 오타마톤 얼굴</option>
+            <option value="none">아이콘 없음</option>
+          </select>
+        </label>
+        <div class="checkbox-row" style="align-items:center; margin-top:14px;">
+          <label><input type="checkbox" id="hideOctaveOnSheet" checked /> 옥타브 숨김</label>
+          <label><input type="checkbox" id="showSharpLabel" /> 반음(#) 글자</label>
+          <label><input type="checkbox" id="showCenterLine" checked /> 정음 선</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. LABEL PAPER SAVER & GLOBAL A4 LAYOUT -->
+    <div class="card eco-card">
+      <div class="card-title">
+        <span>📄 A4 통합 배치 & 라벨지 절약</span>
+        <div class="btn-row">
+          <button type="button" class="success" style="padding:3px 7px;font-size:11px;" onclick="applyPresetAllOnce()">모든 기기 1장씩</button>
+          <button type="button" class="amber" style="padding:3px 7px;font-size:11px;" onclick="applyPresetLeftReuse()">좌측 절약 배치</button>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <label class="field">
+          출력 도안 모드
+          <select id="printMode">
+            <option value="notes">전체 기기 시트지</option>
+            <option value="both">시트지 + 임시 자</option>
+            <option value="temp_ruler">📏 임시 자만 출력</option>
+          </select>
+        </label>
+        <label class="field">
+          A4 배치 정렬
+          <select id="alignMode" onchange="onAlignModeChange()">
+            <option value="center">중앙 정렬</option>
+            <option value="left">왼쪽 끝 (재사용)</option>
+          </select>
+        </label>
+        <label class="field">
+          도안 사이 간격
+          <select id="stripGap">
+            <option value="auto">자동 맞춤</option>
+            <option value="12">넓게 (12mm)</option>
+            <option value="8">보통 (8mm)</option>
+            <option value="5">좁게 (5mm)</option>
+            <option value="3">초밀착 (3mm)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid-2" style="margin-top:8px;">
+        <label class="field">
+          재단 여백 (Bleed)
+          <select id="bleedMm">
+            <option value="0">없음 (0mm)</option>
+            <option value="0.8" selected>약간 (0.8mm, 어두운 테마 추천)</option>
+            <option value="1.5">넉넉함 (1.5mm)</option>
+          </select>
+        </label>
+        <label class="field">
+          동일 기기 2장 이상일 때
+          <select id="multiStyleMode">
+            <option value="same">모두 동일하게 출력</option>
+            <option value="lang_mix">한글 / 영문 번갈아</option>
+            <option value="theme_mix">인기 테마 섞어 뽑기</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="checkbox-row">
+        <label><input type="checkbox" id="showDeviceTag" checked /> 상단 기기명 표시</label>
+        <label><input type="checkbox" id="hideHeaderFooter" /> 제목·검증자 숨김</label>
+        <label><input type="checkbox" id="showReuseCutGuide" checked /> 우측 재사용 절취선</label>
+        <label><input type="checkbox" id="showCropMarks" checked /> 재단선(Crop)</label>
+        <label><input type="checkbox" id="showRuler" /> 좌측 mm 자</label>
+      </div>
+
+      <div class="reuse-info" id="reuseInfoBox">
+        💡 현재 배치 계산 중...
+      </div>
+    </div>
+
+    <!-- 3. ACTIVE DEVICE NOTE TABLE -->
+    <div class="card">
+      <div class="card-title">
+        <span>2. [<span id="activeDeviceTitle2">기기 1</span>] 음계 실측 좌표 (mm)</span>
+        <div class="btn-row">
+          <button type="button" onclick="addNoteRow()">+ 음 추가</button>
+          <button type="button" onclick="interpolateNotesLog()">로그 보간</button>
+          <button type="button" onclick="interpolateNotesLinear()">선형 보간</button>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-bottom:8px;">
+        <span style="font-size:11px;font-weight:700;color:#475569;">위치 이동:</span>
+        <button type="button" style="padding:3px 7px;font-size:11px;" onclick="shiftAll(-1)">-1mm</button>
+        <button type="button" style="padding:3px 7px;font-size:11px;" onclick="shiftAll(-0.5)">-0.5mm</button>
+        <button type="button" style="padding:3px 7px;font-size:11px;" onclick="shiftAll(0.5)">+0.5mm</button>
+        <button type="button" style="padding:3px 7px;font-size:11px;" onclick="shiftAll(1)">+1mm</button>
+        <span id="offsetBadge" style="font-size:11px;color:#2563eb;margin-left:auto;">오프셋 0.0mm</span>
+      </div>
+
+      <div class="anomaly-banner" id="anomalyBanner"></div>
+      <div style="max-height: 250px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 6px;">
+        <table class="note-table">
+          <thead>
+            <tr>
+              <th>음이름</th>
+              <th>#</th>
+              <th>위치(mm)</th>
+              <th>간격</th>
+              <th>도구</th>
+              <th>삭제</th>
+            </tr>
+          </thead>
+          <tbody id="noteTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="btn-row" style="margin-top:10px;">
+        <button type="button" class="primary" onclick="document.getElementById('deviceJsonFile').click()">📂 이 기기에 JSON 열기</button>
+        <button type="button" onclick="exportActiveDeviceJSON()">이 기기 JSON 저장</button>
+        <button type="button" class="danger" onclick="clearAllNotes()">표 비우기</button>
+        <input type="file" id="deviceJsonFile" accept=".json" style="display:none" onchange="importDeviceJSON(event)" />
+      </div>
+    </div>
+
+    <!-- 4. LIVE PC MIC TUNER -->
+    <div class="card tuner-card">
+      <div class="card-title">
+        <span>🎙️ 실시간 PC 마이크 튜너 (현재 기기에 입력)</span>
+        <div class="btn-row">
+          <button type="button" id="tunerToggleBtn" class="primary" onclick="toggleTuner()">튜너 켜기</button>
+          <button type="button" id="holdBtn" onclick="toggleHold()">고정(Hold)</button>
+        </div>
+      </div>
+
+      <div class="tuner-display">
+        <div class="tuner-top">
+          <div class="tuner-note" id="tunerNote">--</div>
+          <div class="tuner-freq">
+            <div id="tunerFreq">0.0 Hz</div>
+            <div id="tunerCents" style="font-weight:700; color:#94a3b8;">대기 중</div>
+          </div>
+        </div>
+        <div class="tuner-meter-wrap">
+          <div class="tuner-center-zone"></div>
+          <div class="tuner-center-line"></div>
+          <div class="tuner-needle" id="tunerNeedle"></div>
+        </div>
+        <div class="tuner-scale-labels">
+          <span>-50c (낮음)</span>
+          <span>0c (정음)</span>
+          <span>+50c (높음)</span>
+        </div>
+
+        <div class="level-section">
+          <div class="level-header">
+            <span>마이크 입력 레벨 (빨간선 = 노이즈 컷)</span>
+            <span id="levelStatusText">입력: 0.000</span>
+          </div>
+          <div class="level-bar-wrap">
+            <div class="level-bar-fill" id="levelBarFill"></div>
+            <div class="level-gate-marker" id="levelGateMarker"></div>
+          </div>
+        </div>
+
+        <div class="tuner-target-bar" id="tunerTargetBar">
+          <span id="tunerTargetText">목표 음: 자유 감지 (표에서 🎯 버튼으로 순차 측정 가능)</span>
+          <button type="button" class="icon-btn" id="clearTargetBtn" style="display:none; background:#334155; color:#fff; border-color:#475569;" onclick="clearTarget()">해제</button>
+        </div>
+      </div>
+
+      <div class="mic-select-row">
+        <label class="field">
+          마이크 입력 장치 선택
+          <select id="micDeviceSelect" onchange="onMicDeviceChange()">
+            <option value="">기본 마이크 (튜너 켜기 시 목록 갱신)</option>
+          </select>
+        </label>
+        <button type="button" style="height:31px;" onclick="refreshMicDevices()">🔄 새로고침</button>
+      </div>
+
+      <div class="grid-2" style="margin-top:8px;">
+        <label class="field">
+          오타마톤 음역대 필터
+          <select id="octaveRange" onchange="onOctaveRangeChange()">
+            <option value="mid" selected>Mid 중음 추천 (160~950Hz)</option>
+            <option value="low">Low 저음 (70~460Hz)</option>
+            <option value="hi">Hi 고음 (340~2200Hz)</option>
+            <option value="all">전체 음역대 (70~2200Hz)</option>
+          </select>
+        </label>
+        <label class="field">
+          기준음 A4 (Hz)
+          <input type="number" id="a4Freq" value="440" min="430" max="450" step="1" />
+        </label>
+      </div>
+
+      <div class="grid-2" style="margin-top:8px;">
+        <label class="field">
+          노이즈 컷 (<span id="gateVal">0.004</span>)
+          <input type="range" id="noiseGate" min="0.001" max="0.04" step="0.001" value="0.004" oninput="updateGateMarker()" />
+        </label>
+        <label class="field">
+          입력 증폭 (<span id="gainVal">2.0</span>x)
+          <input type="range" id="micGain" min="1.0" max="6.0" step="0.5" value="2.0" oninput="updateMicGain()" />
+        </label>
+      </div>
+
+      <div class="tuner-record-row">
+        <label class="field">
+          기록할 음
+          <input type="text" id="recordNoteInput" placeholder="예: D4" />
+        </label>
+        <label class="field">
+          실측 위치 (mm)
+          <input type="number" id="recordMmInput" step="0.5" placeholder="예: 40" onkeydown="if(event.key==='Enter') recordFromTuner()" />
+        </label>
+        <button type="button" class="success" style="height:31px;" onclick="recordFromTuner()">✓ 표에 바로 저장</button>
+      </div>
+      <div class="tuner-error" id="tunerError"></div>
+    </div>
+
+    <!-- 5. PRINTER CALIBRATION & WORKSPACE BACKUP -->
+    <div class="card">
+      <div class="card-title">3. 프린터 배율 보정 · 임시 자 · 전체 백업</div>
+      <div class="grid-2" style="align-items:end; margin-bottom:10px;">
+        <label class="field">
+          출력된 100mm 검증 자 실측값 (mm)
+          <input type="number" id="measuredRulerMm" value="100" min="90" max="110" step="0.1" />
+        </label>
+        <label class="field">
+          임시 자 스타일
+          <select id="tempRulerStyle">
+            <option value="dual">양쪽 1mm 눈금</option>
+            <option value="memo">눈금+연필 메모칸</option>
+          </select>
+        </label>
+      </div>
+      <div class="calib-info" id="calibInfo" style="margin-bottom:10px;">배율 보정: 100.00% (보정 없음)</div>
+
+      <div class="btn-row">
+        <button type="button" class="purple" onclick="copyShareLink()" title="현재 실측값과 설정을 URL 링크로 만들어 PC↔모바일로 바로 옮깁니다">🔗 공유 링크 복사 (PC↔모바일)</button>
+        <button type="button" onclick="exportAllJSON()">💾 전체 백업</button>
+        <button type="button" onclick="document.getElementById('allJsonFile').click()">📂 백업 열기</button>
+        <button type="button" class="danger" onclick="resetStorage()">초기화</button>
+        <input type="file" id="allJsonFile" accept=".json" style="display:none" onchange="importAllJSON(event)" />
+      </div>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="toolbar">
+      <div style="font-size:12.5px; color:#334155;">
+        <b>인쇄 팁:</b> 크롬 인쇄 → <b>배경 그래픽 체크</b> / 용지 <b>A4</b> / 배율 <b>100%</b>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="amber" onclick="quickTempRulerMode()">📏 임시 자</button>
+        <button type="button" class="success" onclick="downloadActiveDeviceSVG()" title="현재 선택된 기기의 1:1 벡터 SVG 파일을 저장합니다">⬇️ SVG 저장</button>
+        <button type="button" class="purple" onclick="copyShareLink()">🔗 링크 복사</button>
+        <button type="button" class="primary" onclick="window.print()">🖨️ A4 인쇄</button>
+      </div>
+    </div>
+
+    <div class="sheet-scaler-wrap" id="sheetScalerWrap">
+    <div class="a4-sheet" id="a4Sheet">
+      <div class="sheet-header" id="sheetHeader">
+        <div>
+          <div class="sheet-title" id="sheetTitle">OTAMATONE FULL-WRAP CUSTOM OVERLAY</div>
+          <div class="sheet-meta" id="sheetMeta">A4 (210×297mm)</div>
+        </div>
+        <div id="verifyRuler"></div>
+      </div>
+
+      <div class="strips-area" id="stripsArea"></div>
+
+      <div class="sheet-footer" id="sheetFooter">
+        <span id="footerGuideText">※ 전체 랩핑 시 한쪽 리본 센서 경계선에 맞춰 상단(0mm)부터 고정한 뒤 뒷면을 감아 반대쪽 경계선에 붙이세요.</span>
+        <span id="footerScaleText">Scale 1:1 (mm) · 우측 상단 100mm 기준자로 프린터 오차 확인</span>
+      </div>
+    </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast-msg" id="toastMsg"></div>
+
+<script>
+const STORAGE_KEY = 'otamatone_overlay_v9_state';
+const PREV_KEYS = ['otamatone_overlay_v8_state', 'otamatone_overlay_v7_state', 'otamatone_overlay_v6_state', 'otamatone_overlay_v5_state'];
+
+const MODEL_PRESETS = {
+  deluxe: { length: 230, width: 13, wrapWidth: 52 },
+  standard: { length: 115, width: 10, wrapWidth: 36 },
+  neo: { length: 125, width: 11, wrapWidth: 40 }
+};
+
+const OCTAVE_RANGES = {
+  low: { minFreq: 70, maxFreq: 460, hp: 65, lp: 520 },
+  mid: { minFreq: 160, maxFreq: 950, hp: 145, lp: 1100 },
+  hi:  { minFreq: 340, maxFreq: 2200, hp: 310, lp: 2500 },
+  all: { minFreq: 70, maxFreq: 2200, hp: 65, lp: 2500 }
+};
+
+const THEMES = {
+  pacman: {
+    label: 'PAC-MAN', bg: '#111111', border: '#2563eb', accent: '#2563eb',
+    naturalFill: '#ffdf00', naturalText: '#111111',
+    sharpFill: '#1919a6', sharpText: '#ffdf00',
+    lineColor: '#ff0000', iconType: 'pacman', iconColor: '#ffdf00'
+  },
+  blue: {
+    label: 'ORIGINAL BLUE', bg: '#0b0f14', border: '#0b0f14', accent: '#5bc0eb',
+    naturalFill: '#5bc0eb', naturalText: '#0b0f14',
+    sharpFill: '#1e293b', sharpText: '#94a3b8',
+    lineColor: '#ffffff', iconType: 'smile', iconColor: '#5bc0eb'
+  },
+  white: {
+    label: 'STANDARD WHITE', bg: '#f8fafc', border: '#334155', accent: '#334155',
+    naturalFill: '#ffffff', naturalText: '#0f172a',
+    sharpFill: '#1e293b', sharpText: '#f8fafc',
+    lineColor: '#ef4444', iconType: 'smile', iconColor: '#0f172a'
+  },
+  black: {
+    label: 'STANDARD BLACK', bg: '#111827', border: '#000000', accent: '#f59e0b',
+    naturalFill: '#e5e7eb', naturalText: '#111827',
+    sharpFill: '#374151', sharpText: '#d1d5db',
+    lineColor: '#f59e0b', iconType: 'smile', iconColor: '#e5e7eb'
+  },
+  kirby: {
+    label: 'KIRBY', bg: '#831843', border: '#831843', accent: '#f9a8d4',
+    naturalFill: '#f9a8d4', naturalText: '#500724',
+    sharpFill: '#be185d', sharpText: '#fbcfe8',
+    lineColor: '#fef08a', iconType: 'star', iconColor: '#fde047'
+  },
+  miku: {
+    label: 'HATSUNE MIKU', bg: '#1f2937', border: '#0d9488', accent: '#2dd4bf',
+    naturalFill: '#2dd4bf', naturalText: '#042f2e',
+    sharpFill: '#374151', sharpText: '#5eead4',
+    lineColor: '#f43f5e', iconType: 'smile', iconColor: '#2dd4bf'
+  },
+  gudetama: {
+    label: 'GUDETAMA', bg: '#451a03', border: '#78350f', accent: '#facc15',
+    naturalFill: '#facc15', naturalText: '#422006',
+    sharpFill: '#ffffff', sharpText: '#78350f',
+    lineColor: '#ea580c', iconType: 'smile', iconColor: '#facc15'
+  },
+  hellokitty: {
+    label: 'HELLO KITTY', bg: '#dc2626', border: '#991b1b', accent: '#ffffff',
+    naturalFill: '#ffffff', naturalText: '#991b1b',
+    sharpFill: '#1e3a8a', sharpText: '#ffffff',
+    lineColor: '#facc15', iconType: 'ribbon', iconColor: '#facc15'
+  },
+  eva01: {
+    label: 'EVA-01', bg: '#2e1065', border: '#581c87', accent: '#a3e635',
+    naturalFill: '#a3e635', naturalText: '#1a2e05',
+    sharpFill: '#6b21a8', sharpText: '#d9f99d',
+    lineColor: '#f97316', iconType: 'smile', iconColor: '#a3e635'
+  },
+  doraemon: {
+    label: 'DORAEMON', bg: '#0284c7', border: '#0369a1', accent: '#ffffff',
+    naturalFill: '#ffffff', naturalText: '#0c4a6e',
+    sharpFill: '#dc2626', sharpText: '#ffffff',
+    lineColor: '#facc15', iconType: 'bell', iconColor: '#facc15'
+  },
+  kumamon: {
+    label: 'KUMAMON', bg: '#09090b', border: '#dc2626', accent: '#dc2626',
+    naturalFill: '#f4f4f5', naturalText: '#09090b',
+    sharpFill: '#dc2626', sharpText: '#ffffff',
+    lineColor: '#dc2626', iconType: 'smile', iconColor: '#dc2626'
+  },
+  pikachu: {
+    label: 'PIKACHU', bg: '#3f2e00', border: '#713f12', accent: '#fde047',
+    naturalFill: '#fde047', naturalText: '#422006',
+    sharpFill: '#92400e', sharpText: '#fef08a',
+    lineColor: '#ef4444', iconType: 'smile', iconColor: '#fde047'
+  },
+  ninja: {
+    label: 'NINJA', bg: '#09090b', border: '#27272a', accent: '#ef4444',
+    naturalFill: '#3f3f46', naturalText: '#f4f4f5',
+    sharpFill: '#18181b', sharpText: '#a1a1aa',
+    lineColor: '#ef4444', iconType: 'star', iconColor: '#e4e4e7'
+  },
+  retro: {
+    label: 'RETRO', bg: '#450a0a', border: '#7f1d1d', accent: '#fde68a',
+    naturalFill: '#fef3c7', naturalText: '#450a0a',
+    sharpFill: '#991b1b', sharpText: '#fde68a',
+    lineColor: '#d97706', iconType: 'pacman', iconColor: '#fde68a'
+  },
+  rainbow: {
+    label: 'RAINBOW', bg: '#1e1b4b', border: '#312e81', accent: '#f472b6',
+    naturalFill: 'rainbow', naturalText: '#111827',
+    sharpFill: '#1e293b', sharpText: '#e2e8f0',
+    lineColor: '#ffffff', iconType: 'smile', iconColor: '#f472b6'
+  }
+};
+
+const POPULAR_MIX_ORDER = ['pacman', 'black', 'white', 'blue', 'retro', 'miku', 'kirby', 'rainbow'];
+const RAINBOW_COLORS = ['#f87171', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#818cf8', '#e879f9'];
+const NOTE_NAMES_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const NOTE_TO_SEMI = {
+  'C': 0, 'C#': 1, 'Db': 1,
+  'D': 2, 'D#': 3, 'Eb': 3,
+  'E': 4,
+  'F': 5, 'F#': 6, 'Gb': 6,
+  'G': 7, 'G#': 8, 'Ab': 8,
+  'A': 9, 'A#': 10, 'Bb': 10,
+  'B': 11
+};
+const KO_MAP = {
+  'C': '도', 'C#': '도#', 'Db': '레b',
+  'D': '레', 'D#': '레#', 'Eb': '미b',
+  'E': '미',
+  'F': '파', 'F#': '파#', 'Gb': '솔b',
+  'G': '솔', 'G#': '솔#', 'Ab': '라b',
+  'A': '라', 'A#': '라#', 'Bb': '시b',
+  'B': '시'
+};
+
+/* ---------------- Multi-Device Data Model ---------------- */
+function createDefaultDevice(idx = 1, overrides = {}) {
+  const defaultThemes = ['pacman', 'white', 'blue', 'kirby', 'black', 'miku', 'retro', 'rainbow'];
+  return {
+    id: `dev_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    name: `기기 ${idx}`,
+    copies: 1,
+    wrapMode: 'wrap',
+    wrapTotalWidth: 52,
+    wrapBackStyle: 'theme_art',
+    wrapCustomText: 'MY OTAMATONE',
+    wrapCustomTextSize: 5.5,
+    wrapImageData: '',
+    wrapImageFit: 'slice',
+    wrapImageOpacity: 100,
+    showWrapFoldLines: true,
+    customColors: {
+      bg: '#1e293b',
+      naturalFill: '#38bdf8',
+      naturalText: '#0f172a',
+      sharpFill: '#0f172a',
+      sharpText: '#e2e8f0',
+      lineColor: '#facc15'
+    },
+    modelPreset: 'deluxe',
+    theme: defaultThemes[(idx - 1) % defaultThemes.length],
+    capShape: 'rect',
+    attachSide: 'left',
+    totalLength: 230,
+    stripWidth: 13,
+    labelMode: 'ko',
+    iconMode: 'theme',
+    hideOctaveOnSheet: true,
+    showSharpLabel: false,
+    showCenterLine: true,
+    notes: [],
+    ...overrides
+  };
+}
+
+let devices = [createDefaultDevice(1, { copies: 2 })];
+let activeDeviceIdx = 0;
+let totalOffset = 0;
+let targetNoteIdx = null;
+let lastFlashedId = null;
+
+function getActiveDevice() {
+  if (!devices.length) devices.push(createDefaultDevice(1));
+  if (activeDeviceIdx < 0 || activeDeviceIdx >= devices.length) activeDeviceIdx = 0;
+  return devices[activeDeviceIdx];
+}
+
+function showToast(msg, duration = 2600) {
+  const el = document.getElementById('toastMsg');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => el.classList.remove('show'), duration);
+}
+
+function getDeviceThemeObject(dev, overrideThemeKey = null) {
+  const key = overrideThemeKey || dev.theme || 'pacman';
+  if (key === 'custom') {
+    const cc = dev.customColors || {};
+    return {
+      label: 'CUSTOM',
+      bg: cc.bg || '#1e293b',
+      border: cc.lineColor || '#facc15',
+      accent: cc.naturalFill || '#38bdf8',
+      naturalFill: cc.naturalFill || '#38bdf8',
+      naturalText: cc.naturalText || '#0f172a',
+      sharpFill: cc.sharpFill || '#0f172a',
+      sharpText: cc.sharpText || '#e2e8f0',
+      lineColor: cc.lineColor || '#facc15',
+      iconType: 'smile',
+      iconColor: cc.naturalFill || '#38bdf8'
+    };
+  }
+  return THEMES[key] || THEMES.pacman;
+}
+
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+function renderDeviceTabs() {
+  const wrap = document.getElementById('deviceTabs');
+  wrap.innerHTML = devices.map((d, idx) => {
+    const t = getDeviceThemeObject(d);
+    const dotColor = t.naturalFill === 'rainbow' ? '#f472b6' : t.naturalFill;
+    const activeCls = idx === activeDeviceIdx ? 'active' : '';
+    const zeroCls = d.copies === 0 ? 'zero-copies' : '';
+    const modeIcon = d.wrapMode === 'wrap' ? '🔄' : '📏';
+    return `
+      <div class="device-tab ${activeCls} ${zeroCls}" onclick="selectDevice(${idx})">
+        <span class="dot" style="background:${dotColor};"></span>
+        <span>${modeIcon} ${escapeHtml(d.name)}</span>
+        <span class="cnt-pill">${d.copies}장</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateWrapUIState() {
+  const isWrap = document.getElementById('wrapMode').value === 'wrap';
+  document.getElementById('wrapOptionsBox').style.display = isWrap ? 'block' : 'none';
+  document.getElementById('stripWidthLabel').textContent = isWrap ? '좌/우 음계 폭 (mm)' : '띠 폭 (mm)';
+  document.getElementById('attachSideField').style.opacity = isWrap ? '0.45' : '1';
+  document.getElementById('attachSide').disabled = isWrap;
+
+  if (isWrap) {
+    const totalW = parseFloat(document.getElementById('wrapTotalWidth').value) || 52;
+    const sideW = parseFloat(document.getElementById('stripWidth').value) || 13;
+    const centerW = Math.round((totalW - sideW * 2) * 10) / 10;
+    const bd = document.getElementById('wrapBreakdown');
+    if (centerW < 4) {
+      bd.style.color = '#dc2626';
+      bd.innerHTML = `<span>⚠️ 중앙 폭이 너무 좁습니다 (${centerW}mm). 좌/우 폭을 줄이세요.</span>`;
+    } else {
+      bd.style.color = '#1d4ed8';
+      bd.innerHTML = `<span>구성: 좌 ${sideW}mm(◀) | 중앙 ${centerW}mm | 우 ${sideW}mm(▶)</span><span>총 ${totalW}mm</span>`;
+    }
+    const bStyle = document.getElementById('wrapBackStyle').value;
+    document.getElementById('wrapCustomTextBox').style.display = bStyle === 'custom_text' ? 'block' : 'none';
+    document.getElementById('wrapCustomImageBox').style.display = bStyle === 'custom_image' ? 'block' : 'none';
+  }
+  const isCustomTheme = document.getElementById('themeSelect').value === 'custom';
+  document.getElementById('customThemeBox').style.display = isCustomTheme ? 'block' : 'none';
+}
+
+function onWrapModeChange() {
+  const isWrap = document.getElementById('wrapMode').value === 'wrap';
+  if (isWrap) {
+    document.getElementById('capShapeSelect').value = 'rect';
+  }
+  syncActiveDeviceFromForm();
+  updateWrapUIState();
+  renderDeviceTabs();
+  renderStrips();
+  saveState();
+}
+
+function updateWrapImagePreviewUI(dev) {
+  const thumb = document.getElementById('wrapImgThumb');
+  const clearBtn = document.getElementById('wrapImgClearBtn');
+  const status = document.getElementById('wrapImgStatus');
+  if (dev.wrapImageData) {
+    thumb.src = dev.wrapImageData;
+    thumb.style.display = 'block';
+    clearBtn.style.display = 'inline-block';
+    status.textContent = '이미지 적용됨';
+  } else {
+    thumb.src = '';
+    thumb.style.display = 'none';
+    clearBtn.style.display = 'none';
+    status.textContent = '선택된 이미지 없음';
+  }
+}
+
+function onWrapImageUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      // Resize to reasonable max dimension (800px) so localStorage stays fast & safe
+      const maxDim = 800;
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        const ratio = Math.min(maxDim / w, maxDim / h);
+        w = Math.round(w * ratio);
+        h = Math.round(h * ratio);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+      const dev = getActiveDevice();
+      dev.wrapImageData = dataUrl;
+      dev.wrapBackStyle = 'custom_image';
+      document.getElementById('wrapBackStyle').value = 'custom_image';
+      updateWrapImagePreviewUI(dev);
+      updateWrapUIState();
+      renderStrips();
+      saveState();
+      showToast('뒷면 이미지가 적용되었습니다.');
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+function clearWrapImage() {
+  const dev = getActiveDevice();
+  dev.wrapImageData = '';
+  updateWrapImagePreviewUI(dev);
+  renderStrips();
+  saveState();
+}
+
+
+function syncFormFromActiveDevice() {
+  const d = getActiveDevice();
+  document.getElementById('activeDeviceName').value = d.name;
+  document.getElementById('activeDeviceCopies').value = String(d.copies);
+  document.getElementById('activeDeviceTitle1').textContent = d.name;
+  document.getElementById('activeDeviceTitle2').textContent = d.name;
+  document.getElementById('wrapMode').value = d.wrapMode || 'wrap';
+  document.getElementById('wrapTotalWidth').value = d.wrapTotalWidth || 52;
+  document.getElementById('wrapBackStyle').value = d.wrapBackStyle || 'theme_art';
+  document.getElementById('wrapCustomText').value = d.wrapCustomText || '';
+  document.getElementById('wrapCustomTextSize').value = d.wrapCustomTextSize || 5.5;
+  document.getElementById('wrapTextSizeVal').textContent = Number(d.wrapCustomTextSize || 5.5).toFixed(1);
+  document.getElementById('wrapImageFit').value = d.wrapImageFit || 'slice';
+  document.getElementById('wrapImageOpacity').value = d.wrapImageOpacity !== undefined ? d.wrapImageOpacity : 100;
+  document.getElementById('wrapImgOpacityVal').textContent = d.wrapImageOpacity !== undefined ? d.wrapImageOpacity : 100;
+  updateWrapImagePreviewUI(d);
+  document.getElementById('showWrapFoldLines').checked = d.showWrapFoldLines !== false;
+  document.getElementById('modelPreset').value = d.modelPreset || 'custom';
+  document.getElementById('themeSelect').value = (d.theme === 'custom' || THEMES[d.theme]) ? d.theme : 'pacman';
+  const cc = d.customColors || { bg:'#1e293b', naturalFill:'#38bdf8', naturalText:'#0f172a', sharpFill:'#0f172a', sharpText:'#e2e8f0', lineColor:'#facc15' };
+  document.getElementById('ccBg').value = cc.bg || '#1e293b';
+  document.getElementById('ccNaturalFill').value = cc.naturalFill || '#38bdf8';
+  document.getElementById('ccNaturalText').value = cc.naturalText || '#0f172a';
+  document.getElementById('ccSharpFill').value = cc.sharpFill || '#0f172a';
+  document.getElementById('ccSharpText').value = cc.sharpText || '#e2e8f0';
+  document.getElementById('ccLineColor').value = cc.lineColor || '#facc15';
+  document.getElementById('capShapeSelect').value = d.capShape || 'rect';
+  document.getElementById('attachSide').value = d.attachSide || 'left';
+  document.getElementById('totalLength').value = d.totalLength || 230;
+  document.getElementById('stripWidth').value = d.stripWidth || 13;
+  document.getElementById('labelMode').value = d.labelMode || 'ko';
+  document.getElementById('iconMode').value = d.iconMode || 'theme';
+  document.getElementById('hideOctaveOnSheet').checked = d.hideOctaveOnSheet !== false;
+  document.getElementById('showSharpLabel').checked = !!d.showSharpLabel;
+  document.getElementById('showCenterLine').checked = d.showCenterLine !== false;
+  totalOffset = 0;
+  document.getElementById('offsetBadge').textContent = '오프셋 0.0mm';
+  updateWrapUIState();
+}
+
+function syncActiveDeviceFromForm() {
+  const d = getActiveDevice();
+  d.name = document.getElementById('activeDeviceName').value.trim() || `기기 ${activeDeviceIdx + 1}`;
+  d.copies = parseInt(document.getElementById('activeDeviceCopies').value, 10);
+  if (isNaN(d.copies)) d.copies = 1;
+  d.wrapMode = document.getElementById('wrapMode').value;
+  d.wrapTotalWidth = parseFloat(document.getElementById('wrapTotalWidth').value) || 52;
+  d.wrapBackStyle = document.getElementById('wrapBackStyle').value;
+  d.wrapCustomText = document.getElementById('wrapCustomText').value;
+  d.wrapCustomTextSize = parseFloat(document.getElementById('wrapCustomTextSize').value) || 5.5;
+  document.getElementById('wrapTextSizeVal').textContent = d.wrapCustomTextSize.toFixed(1);
+  d.wrapImageFit = document.getElementById('wrapImageFit').value;
+  d.wrapImageOpacity = parseInt(document.getElementById('wrapImageOpacity').value, 10) || 100;
+  document.getElementById('wrapImgOpacityVal').textContent = d.wrapImageOpacity;
+  d.showWrapFoldLines = document.getElementById('showWrapFoldLines').checked;
+  d.modelPreset = document.getElementById('modelPreset').value;
+  d.theme = document.getElementById('themeSelect').value;
+  d.customColors = {
+    bg: document.getElementById('ccBg').value,
+    naturalFill: document.getElementById('ccNaturalFill').value,
+    naturalText: document.getElementById('ccNaturalText').value,
+    sharpFill: document.getElementById('ccSharpFill').value,
+    sharpText: document.getElementById('ccSharpText').value,
+    lineColor: document.getElementById('ccLineColor').value
+  };
+  d.capShape = document.getElementById('capShapeSelect').value;
+  d.attachSide = document.getElementById('attachSide').value;
+  d.totalLength = parseFloat(document.getElementById('totalLength').value) || 230;
+  d.stripWidth = parseFloat(document.getElementById('stripWidth').value) || 13;
+  d.labelMode = document.getElementById('labelMode').value;
+  d.iconMode = document.getElementById('iconMode').value;
+  d.hideOctaveOnSheet = document.getElementById('hideOctaveOnSheet').checked;
+  d.showSharpLabel = document.getElementById('showSharpLabel').checked;
+  d.showCenterLine = document.getElementById('showCenterLine').checked;
+
+  document.getElementById('activeDeviceTitle1').textContent = d.name;
+  document.getElementById('activeDeviceTitle2').textContent = d.name;
+  updateWrapUIState();
+}
+
+function selectDevice(idx) {
+  if (idx < 0 || idx >= devices.length) return;
+  activeDeviceIdx = idx;
+  clearTarget();
+  syncFormFromActiveDevice();
+  renderDeviceTabs();
+  renderTable();
+  renderStrips();
+  saveState();
+}
+
+function onDeviceMetaInput() {
+  syncActiveDeviceFromForm();
+  renderDeviceTabs();
+  renderStrips();
+  saveState();
+}
+
+function addNewDevice() {
+  devices.push(createDefaultDevice(devices.length + 1, { copies: 1 }));
+  selectDevice(devices.length - 1);
+}
+
+function duplicateActiveDevice() {
+  const cur = getActiveDevice();
+  const copy = JSON.parse(JSON.stringify(cur));
+  copy.id = `dev_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+  copy.name = `${cur.name} (복사)`;
+  copy.copies = 1;
+  devices.push(copy);
+  selectDevice(devices.length - 1);
+}
+
+function deleteActiveDevice() {
+  if (devices.length <= 1) { alert('최소 1개의 기기는 유지해야 합니다.'); return; }
+  const cur = getActiveDevice();
+  if (!confirm(`'${cur.name}' 프로필과 실측 좌표를 삭제할까요?`)) return;
+  devices.splice(activeDeviceIdx, 1);
+  activeDeviceIdx = Math.max(0, activeDeviceIdx - 1);
+  selectDevice(activeDeviceIdx);
+}
+
+/* ---------------- Quick Label-Saver Presets ---------------- */
+function applyPresetAllOnce() {
+  devices.forEach(d => { d.copies = 1; });
+  document.getElementById('printMode').value = 'notes';
+  document.getElementById('alignMode').value = 'center';
+  document.getElementById('stripGap').value = 'auto';
+  syncFormFromActiveDevice();
+  renderDeviceTabs();
+  renderStrips();
+  saveState();
+}
+
+function applyPresetLeftReuse() {
+  document.getElementById('printMode').value = 'notes';
+  document.getElementById('alignMode').value = 'left';
+  document.getElementById('stripGap').value = '5';
+  document.getElementById('hideHeaderFooter').checked = true;
+  document.getElementById('showRuler').checked = false;
+  document.getElementById('showReuseCutGuide').checked = true;
+  renderStrips();
+  saveState();
+}
+
+function onAlignModeChange() {
+  const mode = document.getElementById('alignMode').value;
+  if (mode === 'left') {
+    document.getElementById('hideHeaderFooter').checked = true;
+    document.getElementById('showRuler').checked = false;
+  } else {
+    document.getElementById('hideHeaderFooter').checked = false;
+  }
+  renderStrips();
+  saveState();
+}
+
+function quickTempRulerMode() {
+  const sel = document.getElementById('printMode');
+  sel.value = sel.value === 'temp_ruler' ? 'notes' : 'temp_ruler';
+  renderStrips();
+  saveState();
+}
+
+/* ---------------- Note Parsing & Pitch Helpers ---------------- */
+function parseNoteName(raw) {
+  const clean = (raw || '').trim().replace('♯', '#').replace('♭', 'b');
+  const m = clean.match(/^([A-Ga-g])([#b]?)(-?\d+)?$/);
+  if (!m) return null;
+  const letter = m[1].toUpperCase();
+  const acc = m[2] || '';
+  const base = letter + acc;
+  if (!(base in NOTE_TO_SEMI)) return null;
+  const octave = m[3] !== undefined ? parseInt(m[3], 10) : null;
+  return { base, octave, isSharp: acc === '#' || acc === 'b', semi: NOTE_TO_SEMI[base] };
+}
+
+function noteToMidi(raw, defaultOctave = 4) {
+  const p = parseNoteName(raw);
+  if (!p) return null;
+  const oct = p.octave !== null ? p.octave : defaultOctave;
+  return (oct + 1) * 12 + p.semi;
+}
+
+function midiToFreq(midi) {
+  const a4 = parseFloat(document.getElementById('a4Freq').value) || 440;
+  return a4 * Math.pow(2, (midi - 69) / 12);
+}
+
+function freqToNoteInfo(freq) {
+  const a4 = parseFloat(document.getElementById('a4Freq').value) || 440;
+  const midiFloat = 69 + 12 * Math.log2(freq / a4);
+  const midi = Math.round(midiFloat);
+  const cents = Math.round((midiFloat - midi) * 100);
+  const semi = ((midi % 12) + 12) % 12;
+  const octave = Math.floor(midi / 12) - 1;
+  const base = NOTE_NAMES_SHARP[semi];
+  const fullName = `${base}${octave}`;
+  const koName = `${KO_MAP[base] || base}${octave}`;
+  return { midi, midiFloat, cents, base, octave, fullName, koName, isSharp: base.includes('#') };
+}
+
+function formatNoteLabelForDevice(name, labelMode, hideOct) {
+  const p = parseNoteName(name);
+  if (!p) return (name || '').trim();
+  const octStr = (!hideOct && p.octave !== null) ? String(p.octave) : '';
+  const en = `${p.base}${octStr}`;
+  const ko = `${KO_MAP[p.base] || p.base}${octStr}`;
+  if (labelMode === 'ko') return ko;
+  if (labelMode === 'both') return `${en} ${ko}`;
+  return en;
+}
+
+/* ---------------- Reference Tone Player ---------------- */
+let toneCtx = null;
+function playReferenceTone(noteName) {
+  const midi = noteToMidi(noteName, 4);
+  if (midi === null) return;
+  const freq = midiToFreq(midi);
+  if (!toneCtx) toneCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (toneCtx.state === 'suspended') toneCtx.resume();
+  const osc = toneCtx.createOscillator();
+  const gain = toneCtx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(freq, toneCtx.currentTime);
+  const now = toneCtx.currentTime;
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.28, now + 0.03);
+  gain.gain.exponentialRampToValueAtTime(0.18, now + 0.7);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
+  osc.connect(gain);
+  gain.connect(toneCtx.destination);
+  osc.start(now);
+  osc.stop(now + 1.1);
+}
+
+/* ---------------- Live PC Microphone Tuner ---------------- */
+let tunerActive = false;
+let tunerHeld = false;
+let micStream = null;
+let micCtx = null;
+let micGainNode = null;
+let hpFilterNode = null;
+let lpFilterNode = null;
+let analyser = null;
+let timeBuf = null;
+let rafId = null;
+let recentFreqs = [];
+
+function getCurrentOctaveRange() {
+  return OCTAVE_RANGES[document.getElementById('octaveRange').value] || OCTAVE_RANGES.mid;
+}
+
+function onOctaveRangeChange() {
+  const range = getCurrentOctaveRange();
+  recentFreqs = [];
+  if (hpFilterNode && lpFilterNode && micCtx) {
+    hpFilterNode.frequency.setValueAtTime(range.hp, micCtx.currentTime);
+    lpFilterNode.frequency.setValueAtTime(range.lp, micCtx.currentTime);
+  }
+  saveState();
+}
+
+function rmsToMeterPercent(rms) {
+  if (rms <= 0.0003) return 0;
+  const minLog = Math.log10(0.0005);
+  const maxLog = Math.log10(0.15);
+  const val = (Math.log10(Math.max(0.0005, rms)) - minLog) / (maxLog - minLog);
+  return Math.max(0, Math.min(100, val * 100));
+}
+
+function updateGateMarker() {
+  const gate = parseFloat(document.getElementById('noiseGate').value) || 0.004;
+  document.getElementById('gateVal').textContent = gate.toFixed(3);
+  document.getElementById('levelGateMarker').style.left = `${rmsToMeterPercent(gate)}%`;
+  saveState();
+}
+
+function updateMicGain() {
+  const g = parseFloat(document.getElementById('micGain').value) || 2.0;
+  document.getElementById('gainVal').textContent = g.toFixed(1);
+  if (micGainNode && micCtx) micGainNode.gain.setValueAtTime(g, micCtx.currentTime);
+  saveState();
+}
+
+async function refreshMicDevices(preferredId = null) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+  try {
+    const devicesList = await navigator.mediaDevices.enumerateDevices();
+    const mics = devicesList.filter(d => d.kind === 'audioinput');
+    const sel = document.getElementById('micDeviceSelect');
+    const currentVal = preferredId !== null ? preferredId : sel.value;
+    sel.innerHTML = '<option value="">기본 마이크 (시스템 기본값)</option>';
+    mics.forEach((m, idx) => {
+      const opt = document.createElement('option');
+      opt.value = m.deviceId;
+      opt.textContent = m.label || `마이크 ${idx + 1}`;
+      sel.appendChild(opt);
+    });
+    if (currentVal && Array.from(sel.options).some(o => o.value === currentVal)) sel.value = currentVal;
+  } catch (e) {}
+}
+
+async function onMicDeviceChange() {
+  saveState();
+  if (tunerActive) { stopTuner(); await startTuner(); }
+}
+
+async function toggleTuner() {
+  if (tunerActive) stopTuner();
+  else await startTuner();
+}
+
+async function startTuner() {
+  const errEl = document.getElementById('tunerError');
+  errEl.style.display = 'none';
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    errEl.innerHTML = '⚠️ 이 브라우저 환경에서는 마이크 접근이 차단되었습니다. 크롬에서 열거나 Live Server로 실행해 주세요.';
+    errEl.style.display = 'block';
+    return;
+  }
+  try {
+    const selectedDeviceId = document.getElementById('micDeviceSelect').value;
+    const audioConstraints = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+    if (selectedDeviceId) audioConstraints.deviceId = { exact: selectedDeviceId };
+
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
+    await refreshMicDevices(selectedDeviceId);
+
+    micCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (micCtx.state === 'suspended') await micCtx.resume();
+
+    const source = micCtx.createMediaStreamSource(micStream);
+    const range = getCurrentOctaveRange();
+
+    micGainNode = micCtx.createGain();
+    micGainNode.gain.value = parseFloat(document.getElementById('micGain').value) || 2.0;
+
+    hpFilterNode = micCtx.createBiquadFilter();
+    hpFilterNode.type = 'highpass';
+    hpFilterNode.frequency.value = range.hp;
+
+    lpFilterNode = micCtx.createBiquadFilter();
+    lpFilterNode.type = 'lowpass';
+    lpFilterNode.frequency.value = range.lp;
+
+    analyser = micCtx.createAnalyser();
+    analyser.fftSize = 4096;
+    analyser.smoothingTimeConstant = 0.0;
+    timeBuf = new Float32Array(analyser.fftSize);
+
+    source.connect(micGainNode);
+    micGainNode.connect(hpFilterNode);
+    hpFilterNode.connect(lpFilterNode);
+    lpFilterNode.connect(analyser);
+
+    tunerActive = true;
+    tunerHeld = false;
+    recentFreqs = [];
+    document.getElementById('tunerToggleBtn').textContent = '튜너 끄기';
+    document.getElementById('tunerToggleBtn').className = 'danger';
+    document.getElementById('holdBtn').className = '';
+    document.getElementById('tunerCents').textContent = '소리 듣는 중...';
+    updateTunerLoop();
+  } catch (e) {
+    errEl.innerHTML = `⚠️ 마이크 연결 실패 (${e.name}). 다른 장치를 선택하거나 브라우저 마이크 권한을 허용해 주세요.`;
+    errEl.style.display = 'block';
+  }
+}
+
+function stopTuner() {
+  tunerActive = false;
+  if (rafId) cancelAnimationFrame(rafId);
+  if (micStream) micStream.getTracks().forEach(t => t.stop());
+  if (micCtx) micCtx.close();
+  micStream = null; micCtx = null; micGainNode = null; hpFilterNode = null; lpFilterNode = null; analyser = null;
+  document.getElementById('tunerToggleBtn').textContent = '튜너 켜기';
+  document.getElementById('tunerToggleBtn').className = 'primary';
+  document.getElementById('tunerCents').textContent = '중지됨';
+  document.getElementById('levelBarFill').style.width = '0%';
+  document.getElementById('levelStatusText').textContent = '입력: 0.000';
+}
+
+function toggleHold() {
+  if (!tunerActive) return;
+  tunerHeld = !tunerHeld;
+  const btn = document.getElementById('holdBtn');
+  btn.className = tunerHeld ? 'target-active' : '';
+  btn.textContent = tunerHeld ? '고정 해제' : '고정(Hold)';
+}
+
+function detectPitchYIN(buf, sampleRate, rms, rmsThreshold, minFreq, maxFreq) {
+  if (rms < rmsThreshold) return -1;
+  const n = buf.length;
+  const half = Math.floor(n / 2);
+  const minLag = Math.max(2, Math.floor(sampleRate / maxFreq));
+  const maxLag = Math.min(half - 1, Math.floor(sampleRate / minFreq));
+  if (minLag >= maxLag) return -1;
+
+  const yin = new Float32Array(maxLag + 1);
+  const win = Math.min(half, 1024);
+  let runningSum = 0;
+  yin[0] = 1;
+  for (let tau = 1; tau <= maxLag; tau++) {
+    let diffSum = 0;
+    for (let i = 0; i < win; i++) {
+      const d = buf[i] - buf[i + tau];
+      diffSum += d * d;
+    }
+    runningSum += diffSum;
+    yin[tau] = runningSum > 0 ? (diffSum * tau) / runningSum : 1;
+  }
+
+  let bestTau = -1;
+  for (let tau = minLag; tau <= maxLag; tau++) {
+    if (yin[tau] < 0.20) {
+      while (tau + 1 <= maxLag && yin[tau + 1] < yin[tau]) tau++;
+      bestTau = tau;
+      break;
+    }
+  }
+  if (bestTau === -1) {
+    let minVal = 0.36;
+    for (let tau = minLag; tau <= maxLag; tau++) {
+      if (yin[tau] < minVal) { minVal = yin[tau]; bestTau = tau; }
+    }
+  }
+  if (bestTau <= 0) return -1;
+
+  const x0 = bestTau > 1 ? bestTau - 1 : bestTau;
+  const x2 = bestTau < maxLag ? bestTau + 1 : bestTau;
+  let betterTau = bestTau;
+  if (x0 !== bestTau && x2 !== bestTau) {
+    const s0 = yin[x0], s1 = yin[bestTau], s2 = yin[x2];
+    const denom = 2 * s1 - s2 - s0;
+    if (Math.abs(denom) > 1e-6) betterTau = bestTau + (s2 - s0) / (2 * denom);
+  }
+  return sampleRate / betterTau;
+}
+
+function updateTunerLoop() {
+  if (!tunerActive) return;
+  rafId = requestAnimationFrame(updateTunerLoop);
+  if (!analyser) return;
+
+  analyser.getFloatTimeDomainData(timeBuf);
+  let sumSq = 0;
+  for (let i = 0; i < timeBuf.length; i++) sumSq += timeBuf[i] * timeBuf[i];
+  const rms = Math.sqrt(sumSq / timeBuf.length);
+  const gate = parseFloat(document.getElementById('noiseGate').value) || 0.004;
+
+  document.getElementById('levelBarFill').style.width = `${rmsToMeterPercent(rms).toFixed(1)}%`;
+  const statusTxt = document.getElementById('levelStatusText');
+  statusTxt.textContent = `입력: ${rms.toFixed(3)} ${rms >= gate ? '● 감지됨' : ''}`;
+  statusTxt.style.color = rms >= gate ? '#4ade80' : '#94a3b8';
+
+  if (tunerHeld) return;
+
+  const range = getCurrentOctaveRange();
+  const freq = detectPitchYIN(timeBuf, micCtx.sampleRate, rms, gate, range.minFreq, range.maxFreq);
+
+  const noteEl = document.getElementById('tunerNote');
+  const freqEl = document.getElementById('tunerFreq');
+  const centsEl = document.getElementById('tunerCents');
+  const needleEl = document.getElementById('tunerNeedle');
+
+  if (freq >= range.minFreq && freq <= range.maxFreq) {
+    recentFreqs.push(freq);
+    if (recentFreqs.length > 4) recentFreqs.shift();
+    const sorted = [...recentFreqs].sort((a, b) => a - b);
+    const smoothFreq = sorted[Math.floor(sorted.length / 2)];
+    const info = freqToNoteInfo(smoothFreq);
+
+    const curNotes = getActiveDevice().notes;
+    let displayCents = info.cents;
+    if (targetNoteIdx !== null && curNotes[targetNoteIdx]) {
+      const targetMidi = noteToMidi(curNotes[targetNoteIdx].name, 4);
+      if (targetMidi !== null) {
+        displayCents = Math.round((info.midiFloat - targetMidi) * 100);
+        const tFreq = midiToFreq(targetMidi).toFixed(1);
+        document.getElementById('tunerTargetText').textContent =
+          `목표: ${curNotes[targetNoteIdx].name} (${tFreq}Hz) → 현재 ${displayCents >= 0 ? '+' : ''}${displayCents}c`;
+      }
+    } else {
+      const recInput = document.getElementById('recordNoteInput');
+      if (document.activeElement !== recInput) recInput.value = info.fullName;
+    }
+
+    noteEl.textContent = `${info.fullName} (${info.koName})`;
+    freqEl.textContent = `${smoothFreq.toFixed(1)} Hz`;
+
+    const absC = Math.abs(displayCents);
+    if (absC <= 10) {
+      noteEl.className = 'tuner-note in-tune';
+      centsEl.style.color = '#4ade80';
+      needleEl.style.backgroundColor = '#4ade80';
+      centsEl.textContent = `정음! (${displayCents >= 0 ? '+' : ''}${displayCents}c)`;
+    } else if (absC <= 25) {
+      noteEl.className = 'tuner-note near-tune';
+      centsEl.style.color = '#facc15';
+      needleEl.style.backgroundColor = '#facc15';
+      centsEl.textContent = `${displayCents > 0 ? '조금 높음' : '조금 낮음'} (${displayCents >= 0 ? '+' : ''}${displayCents}c)`;
+    } else {
+      noteEl.className = 'tuner-note off-tune';
+      centsEl.style.color = '#f87171';
+      needleEl.style.backgroundColor = '#f87171';
+      centsEl.textContent = `${displayCents > 0 ? '높음 ↑' : '낮음 ↓'} (${displayCents >= 0 ? '+' : ''}${displayCents}c)`;
+    }
+    needleEl.style.left = `${50 + Math.max(-50, Math.min(50, displayCents))}%`;
+  } else {
+    if (recentFreqs.length > 0) recentFreqs.shift();
+  }
+}
+
+function selectTargetRow(idx) {
+  const curNotes = getActiveDevice().notes;
+  if (targetNoteIdx === idx) { clearTarget(); return; }
+  targetNoteIdx = idx;
+  const n = curNotes[idx];
+  document.getElementById('recordNoteInput').value = n.name;
+  document.getElementById('recordMmInput').value = n.mm;
+  document.getElementById('recordMmInput').focus();
+  document.getElementById('recordMmInput').select();
+  const midi = noteToMidi(n.name, 4);
+  const fStr = midi !== null ? `${midiToFreq(midi).toFixed(1)}Hz` : '';
+  document.getElementById('tunerTargetText').textContent = `목표: ${n.name} (${fStr}) — 정음 위치 mm 입력 후 Enter`;
+  document.getElementById('clearTargetBtn').style.display = 'inline-block';
+  renderTable();
+}
+
+function clearTarget() {
+  targetNoteIdx = null;
+  document.getElementById('tunerTargetText').textContent = '목표 음: 자유 감지 (표에서 🎯 버튼으로 순차 측정 가능)';
+  document.getElementById('clearTargetBtn').style.display = 'none';
+  renderTable();
+}
+
+function recordFromTuner() {
+  const curNotes = getActiveDevice().notes;
+  const noteName = document.getElementById('recordNoteInput').value.trim();
+  const mmVal = parseFloat(document.getElementById('recordMmInput').value);
+  if (!noteName || isNaN(mmVal)) {
+    alert('기록할 음이름과 실측 위치(mm)를 입력해 주세요.');
+    return;
+  }
+  const parsed = parseNoteName(noteName);
+  const isSharp = parsed ? parsed.isSharp : noteName.includes('#');
+
+  if (targetNoteIdx !== null && curNotes[targetNoteIdx]) {
+    curNotes[targetNoteIdx].name = noteName;
+    curNotes[targetNoteIdx].isSharp = isSharp;
+    curNotes[targetNoteIdx].mm = mmVal;
+    lastFlashedId = curNotes[targetNoteIdx].id;
+
+    const nextIdx = targetNoteIdx + 1;
+    renderAll();
+    if (nextIdx < curNotes.length) selectTargetRow(nextIdx);
+    else clearTarget();
+    return;
+  }
+
+  const existing = curNotes.find(n => n.name.toUpperCase() === noteName.toUpperCase());
+  if (existing) {
+    existing.mm = mmVal;
+    existing.isSharp = isSharp;
+    lastFlashedId = existing.id;
+  } else {
+    const newId = Date.now();
+    curNotes.push({ id: newId, name: noteName, isSharp, mm: mmVal });
+    lastFlashedId = newId;
+  }
+  document.getElementById('recordMmInput').value = '';
+  renderAll();
+}
+
+/* ---------------- Active Device Table & Model Helpers ---------------- */
+function applyModelPreset() {
+  const key = document.getElementById('modelPreset').value;
+  if (MODEL_PRESETS[key]) {
+    document.getElementById('totalLength').value = MODEL_PRESETS[key].length;
+    document.getElementById('stripWidth').value = MODEL_PRESETS[key].width;
+    document.getElementById('wrapTotalWidth').value = MODEL_PRESETS[key].wrapWidth;
+    syncActiveDeviceFromForm();
+    renderStrips();
+    saveState();
+  }
+}
+
+function renderVerifyRuler() {
+  const container = document.getElementById('verifyRuler');
+  let ticks = '';
+  for (let i = 0; i <= 100; i += 10) {
+    ticks += `
+      <line x1="${i}" y1="0" x2="${i}" y2="14" stroke="#0f172a" stroke-width="0.4" />
+      <text x="${i + 1}" y="11" font-size="3.1" font-family="sans-serif" fill="#0f172a" font-weight="700">${i === 100 ? '100mm' : i}</text>
+    `;
+  }
+  container.innerHTML = `
+    <div style="font-size:6.8pt; font-weight:700; text-align:right; margin-bottom:1mm; color:#0f172a;">원본 100mm 검증 자 (프린터 오차 측정용 · 미보정)</div>
+    <svg width="102mm" height="6mm" viewBox="-1 0 102 15" style="display:block;">
+      <rect x="0" y="0" width="100" height="14" fill="#f8fafc" stroke="#0f172a" stroke-width="0.5" />
+      ${ticks}
+    </svg>
+  `;
+}
+
+function detectNoteAnomalies(sortedNotes, totalLen) {
+  const issues = new Map(); // idx -> { level: 'warn'|'err', msg: string }
+  const summary = [];
+  let prevStepPerSemi = null;
+
+  for (let i = 0; i < sortedNotes.length; i++) {
+    const n = sortedNotes[i];
+    if (n.mm < 0 || n.mm > totalLen) {
+      const msg = `길이 범위(0~${totalLen}mm) 초과`;
+      issues.set(i, { level: 'err', msg });
+      summary.push(`${n.name}(${n.mm}mm): ${msg}`);
+      continue;
+    }
+    if (i === 0) continue;
+    const prev = sortedNotes[i - 1];
+    const diff = Math.round((n.mm - prev.mm) * 10) / 10;
+
+    if (diff <= 0.5) {
+      const msg = `이전 음(${prev.name})과 위치 겹침 (+${diff}mm)`;
+      issues.set(i, { level: 'err', msg });
+      summary.push(`${n.name}: ${msg}`);
+      continue;
+    }
+
+    // Estimate semitone gap for normalized spacing check
+    let semiGap = 1;
+    const pPrev = parseNoteName(prev.name);
+    const pCur = parseNoteName(n.name);
+    if (pPrev && pCur) {
+      let sDiff = (pCur.semi - pPrev.semi + 12) % 12;
+      if (sDiff === 0 && n.isSharp !== prev.isSharp) sDiff = 1;
+      if (sDiff > 0 && sDiff <= 4) semiGap = sDiff;
+    }
+    const stepPerSemi = diff / semiGap;
+
+    if (diff >= 35) {
+      const msg = `간격이 비정상적으로 넓음 (+${diff}mm)`;
+      issues.set(i, { level: 'warn', msg });
+      summary.push(`${n.name} (+${diff}mm): 오타 확인`);
+    } else if (prevStepPerSemi !== null && stepPerSemi > prevStepPerSemi * 1.65 && diff >= 6) {
+      const msg = `이전보다 간격이 갑자기 넓어짐 (+${diff}mm)`;
+      issues.set(i, { level: 'warn', msg });
+      summary.push(`${n.name} (+${diff}mm): 간격 급증 확인`);
+    }
+    prevStepPerSemi = stepPerSemi;
+  }
+  return { issues, summary };
+}
+
+function renderTable() {
+  const tbody = document.getElementById('noteTbody');
+  const banner = document.getElementById('anomalyBanner');
+  const dev = getActiveDevice();
+  const curNotes = dev.notes;
+  if (curNotes.length === 0) {
+    banner.style.display = 'none';
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6" class="empty-row">
+          측정된 음계가 없습니다.<br/>
+          <b>📂 이 기기에 JSON 열기</b>로 불러오거나, 튜너/<b>+ 음 추가</b>로 입력하세요.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+  curNotes.sort((a, b) => a.mm - b.mm);
+  const { issues, summary } = detectNoteAnomalies(curNotes, parseFloat(dev.totalLength) || 230);
+
+  if (summary.length > 0) {
+    banner.style.display = 'block';
+    banner.innerHTML = `<b>⚠️ 실측값 오타 의심 (${summary.length}건):</b> ${escapeHtml(summary.slice(0, 3).join(' · '))}${summary.length > 3 ? ` 외 ${summary.length - 3}건` : ''}`;
+  } else {
+    banner.style.display = 'none';
+  }
+
+  tbody.innerHTML = curNotes.map((n, idx) => {
+    const diff = idx > 0 ? `+${(n.mm - curNotes[idx - 1].mm).toFixed(1)}` : '-';
+    const isTarget = targetNoteIdx === idx;
+    const flashCls = lastFlashedId === n.id ? 'row-flash' : '';
+    const issue = issues.get(idx);
+    const issueCls = issue ? (issue.level === 'err' ? 'row-err' : 'row-warn') : '';
+    const warnIcon = issue ? `<span class="warn-badge" title="${escapeHtml(issue.msg)}">⚠️</span>` : '';
+    return `
+      <tr class="${isTarget ? 'row-target' : issueCls} ${flashCls}">
+        <td><input type="text" value="${escapeHtml(n.name)}" onchange="updateNote(${idx}, 'name', this.value)" /></td>
+        <td><input type="checkbox" ${n.isSharp ? 'checked' : ''} onchange="updateNote(${idx}, 'isSharp', this.checked)" /></td>
+        <td><input type="number" step="0.5" value="${n.mm}" onchange="updateNote(${idx}, 'mm', parseFloat(this.value) || 0)" /></td>
+        <td style="color:${issue ? '#b45309' : '#64748b'};font-size:11px;font-weight:${issue ? '700' : '400'};">${diff}${warnIcon}</td>
+        <td style="white-space:nowrap;">
+          <button type="button" class="icon-btn" title="기준음 듣기" onclick="playReferenceTone('${escapeHtml(n.name)}')">🔊</button>
+          <button type="button" class="icon-btn ${isTarget ? 'target-active' : ''}" title="튜너 목표 음으로 지정" onclick="selectTargetRow(${idx})">🎯</button>
+        </td>
+        <td><button type="button" class="danger icon-btn" onclick="removeNote(${idx})">×</button></td>
+      </tr>
+    `;
+  }).join('');
+  lastFlashedId = null;
+}
+
+function updateNote(idx, key, val) {
+  const curNotes = getActiveDevice().notes;
+  curNotes[idx][key] = val;
+  if (key === 'name') {
+    const p = parseNoteName(val);
+    if (p) curNotes[idx].isSharp = p.isSharp;
+  }
+  renderAll();
+}
+
+function addNoteRow() {
+  const curNotes = getActiveDevice().notes;
+  const lastMm = curNotes.length ? Math.round((curNotes[curNotes.length - 1].mm + 12) * 10) / 10 : 12;
+  curNotes.push({ id: Date.now(), name: 'C4', isSharp: false, mm: lastMm });
+  renderAll();
+}
+
+function removeNote(idx) {
+  const curNotes = getActiveDevice().notes;
+  if (targetNoteIdx === idx) clearTarget();
+  else if (targetNoteIdx !== null && targetNoteIdx > idx) targetNoteIdx--;
+  curNotes.splice(idx, 1);
+  renderAll();
+}
+
+function clearAllNotes() {
+  const d = getActiveDevice();
+  if (d.notes.length === 0) return;
+  if (!confirm(`'${d.name}'의 음계 좌표를 모두 비울까요?`)) return;
+  d.notes = [];
+  totalOffset = 0;
+  document.getElementById('offsetBadge').textContent = '오프셋 0.0mm';
+  clearTarget();
+  renderAll();
+}
+
+function shiftAll(delta) {
+  const curNotes = getActiveDevice().notes;
+  if (curNotes.length === 0) return;
+  totalOffset = Math.round((totalOffset + delta) * 10) / 10;
+  curNotes.forEach(n => { n.mm = Math.max(0, Math.round((n.mm + delta) * 10) / 10); });
+  document.getElementById('offsetBadge').textContent = `오프셋 ${totalOffset >= 0 ? '+' : ''}${totalOffset.toFixed(1)}mm`;
+  renderAll();
+}
+
+function interpolateNotesLinear() {
+  const curNotes = getActiveDevice().notes;
+  if (curNotes.length < 2) return;
+  curNotes.sort((a, b) => a.mm - b.mm);
+  const start = curNotes[0].mm;
+  const end = curNotes[curNotes.length - 1].mm;
+  const step = (end - start) / (curNotes.length - 1);
+  curNotes.forEach((n, i) => { n.mm = Math.round((start + step * i) * 10) / 10; });
+  renderAll();
+}
+
+function interpolateNotesLog() {
+  const curNotes = getActiveDevice().notes;
+  if (curNotes.length < 2) return;
+  curNotes.sort((a, b) => a.mm - b.mm);
+  const startMm = curNotes[0].mm;
+  const endMm = curNotes[curNotes.length - 1].mm;
+
+  let semis = [];
+  let prevMidi = noteToMidi(curNotes[0].name, 4);
+  if (prevMidi === null) { interpolateNotesLinear(); return; }
+  semis.push(0);
+  for (let i = 1; i < curNotes.length; i++) {
+    let m = noteToMidi(curNotes[i].name, Math.floor(prevMidi / 12) - 1);
+    if (m === null) {
+      semis.push(semis[i - 1] + 1);
+    } else {
+      const p = parseNoteName(curNotes[i].name);
+      if (p && p.octave === null && m <= prevMidi) m += 12;
+      semis.push(Math.max(semis[i - 1] + 0.5, m - noteToMidi(curNotes[0].name, 4)));
+      prevMidi = m;
+    }
+  }
+  const totalSemi = semis[semis.length - 1];
+  if (totalSemi <= 0) return;
+
+  const r = Math.pow(2, -1 / 12);
+  const denom = 1 - Math.pow(r, totalSemi);
+  curNotes.forEach((n, i) => {
+    const frac = (1 - Math.pow(r, semis[i])) / denom;
+    n.mm = Math.round((startMm + (endMm - startMm) * frac) * 10) / 10;
+  });
+  renderAll();
+}
+
+/* ---------------- SVG Artwork & Builders ---------------- */
+function buildBottomIcon(type, cx, cy, r, color) {
+  if (type === 'none') return '';
+  if (type === 'pacman') {
+    return `
+      <g transform="translate(${cx}, ${cy})">
+        <path d="M 0 0 L ${r * 0.85} ${-r * 0.5} A ${r} ${r} 0 1 0 ${r * 0.85} ${r * 0.5} Z" fill="${color}" />
+        <circle cx="${-r * 0.1}" cy="${-r * 0.48}" r="${r * 0.14}" fill="#111111" />
+      </g>
+    `;
+  }
+  if (type === 'star') {
+    return `
+      <g transform="translate(${cx}, ${cy})">
+        <polygon points="0,${-r} ${r*0.28},${-r*0.3} ${r},${-r*0.25} ${r*0.42},${r*0.2} ${r*0.6},${r*0.9} 0,${r*0.5} ${-r*0.6},${r*0.9} ${-r*0.42},${r*0.2} ${-r},${-r*0.25} ${-r*0.28},${-r*0.3}" fill="${color}" />
+      </g>
+    `;
+  }
+  if (type === 'bell') {
+    return `
+      <g transform="translate(${cx}, ${cy})">
+        <circle cx="0" cy="0" r="${r * 0.88}" fill="${color}" />
+        <line x1="${-r*0.8}" y1="${-r*0.15}" x2="${r*0.8}" y2="${-r*0.15}" stroke="#0f172a" stroke-width="0.45" />
+        <circle cx="0" cy="${r*0.25}" r="${r*0.18}" fill="#0f172a" />
+      </g>
+    `;
+  }
+  if (type === 'ribbon') {
+    return `
+      <g transform="translate(${cx}, ${cy})">
+        <ellipse cx="${-r*0.45}" cy="0" rx="${r*0.48}" ry="${r*0.36}" fill="${color}" />
+        <ellipse cx="${r*0.45}" cy="0" rx="${r*0.48}" ry="${r*0.36}" fill="${color}" />
+        <circle cx="0" cy="0" r="${r*0.25}" fill="#ef4444" />
+      </g>
+    `;
+  }
+  return `
+    <g transform="translate(${cx}, ${cy})">
+      <circle cx="0" cy="0" r="${r * 0.9}" fill="${color}" />
+      <circle cx="${-r * 0.32}" cy="${-r * 0.25}" r="${r * 0.12}" fill="#111827" />
+      <circle cx="${r * 0.32}" cy="${-r * 0.25}" r="${r * 0.12}" fill="#111827" />
+      <path d="M ${-r * 0.45} ${r * 0.15} Q 0 ${r * 0.65} ${r * 0.45} ${r * 0.15}" fill="none" stroke="#111827" stroke-width="0.55" stroke-linecap="round" />
+    </g>
+  `;
+}
+
+function buildPacmanGhost(cx, cy, s, color) {
+  return `
+    <g transform="translate(${cx}, ${cy})">
+      <path d="M ${-s} ${s*0.9} L ${-s} ${-s*0.15} A ${s} ${s} 0 0 1 ${s} ${-s*0.15} L ${s} ${s*0.9} L ${s*0.65} ${s*0.55} L ${s*0.33} ${s*0.9} L 0 ${s*0.55} L ${-s*0.33} ${s*0.9} L ${-s*0.65} ${s*0.55} Z" fill="${color}" />
+      <circle cx="${-s*0.34}" cy="${-s*0.15}" r="${s*0.26}" fill="#ffffff" />
+      <circle cx="${s*0.34}" cy="${-s*0.15}" r="${s*0.26}" fill="#ffffff" />
+      <circle cx="${-s*0.34}" cy="${-s*0.24}" r="${s*0.13}" fill="#1d4ed8" />
+      <circle cx="${s*0.34}" cy="${-s*0.24}" r="${s*0.13}" fill="#1d4ed8" />
+    </g>
+  `;
+}
+
+// Center Back Panel Theme Artwork for Full-Wrap Mode
+function buildWrapCenterArt(themeKey, theme, cxStart, centerW, totalLen, backStyle, dev) {
+  if (centerW < 4 || backStyle === 'solid') return '';
+  const midX = cxStart + centerW / 2;
+
+  if (backStyle === 'custom_image') {
+    if (!dev || !dev.wrapImageData) {
+      return `<text x="${midX}" y="${totalLen / 2}" font-size="3.2" font-weight="700" text-anchor="middle" fill="${theme.iconColor}" opacity="0.6" font-family="sans-serif" transform="rotate(90 ${midX} ${totalLen / 2})">이미지를 업로드하세요</text>`;
+    }
+    const fit = dev.wrapImageFit === 'meet' ? 'xMidYMid meet' : 'xMidYMid slice';
+    const op = ((dev.wrapImageOpacity !== undefined ? dev.wrapImageOpacity : 100) / 100).toFixed(2);
+    const clipId = `clip_img_${Math.random().toString(36).slice(2, 8)}`;
+    return `
+      <defs>
+        <clipPath id="${clipId}">
+          <rect x="${cxStart}" y="0" width="${centerW}" height="${totalLen}" />
+        </clipPath>
+      </defs>
+      <g clip-path="url(#${clipId})">
+        <image href="${dev.wrapImageData}" xlink:href="${dev.wrapImageData}" x="${cxStart}" y="0" width="${centerW}" height="${totalLen}" preserveAspectRatio="${fit}" opacity="${op}" />
+      </g>
+    `;
+  }
+
+  if (backStyle === 'custom_text') {
+    const txt = (dev && dev.wrapCustomText ? dev.wrapCustomText : 'MY OTAMATONE').trim();
+    const fSize = Math.min(centerW * 0.65, parseFloat(dev && dev.wrapCustomTextSize) || 5.5);
+    const accent = theme.iconColor || '#ffffff';
+    return `
+      <g>
+        <line x1="${cxStart + 1.8}" y1="6" x2="${cxStart + 1.8}" y2="${totalLen - 6}" stroke="${accent}" stroke-width="0.3" opacity="0.35" />
+        <line x1="${cxStart + centerW - 1.8}" y1="6" x2="${cxStart + centerW - 1.8}" y2="${totalLen - 6}" stroke="${accent}" stroke-width="0.3" opacity="0.35" />
+        ${buildBottomIcon(theme.iconType, midX, 15, Math.min(5.2, centerW * 0.26), accent)}
+        <text x="${midX}" y="${totalLen / 2}" font-size="${fSize.toFixed(1)}" font-weight="900" letter-spacing="1.2" text-anchor="middle" dominant-baseline="central" fill="${accent}" font-family="'Pretendard', sans-serif" transform="rotate(90 ${midX} ${totalLen / 2})">${escapeHtml(txt)}</text>
+        ${buildBottomIcon(theme.iconType, midX, totalLen - 15, Math.min(5.2, centerW * 0.26), accent)}
+      </g>
+    `;
+  }
+
+  if (backStyle === 'pattern') {
+    let dots = '';
+    const stepY = 7;
+    const accent = theme.accent || theme.iconColor;
+    for (let y = 6; y < totalLen - 4; y += stepY) {
+      dots += `<circle cx="${midX - centerW * 0.25}" cy="${y}" r="0.7" fill="${accent}" opacity="0.35" />`;
+      dots += `<circle cx="${midX}" cy="${y + stepY / 2}" r="0.9" fill="${theme.iconColor}" opacity="0.5" />`;
+      dots += `<circle cx="${midX + centerW * 0.25}" cy="${y}" r="0.7" fill="${accent}" opacity="0.35" />`;
+    }
+    return `<g>${dots}</g>`;
+  }
+
+  if (backStyle === 'minimal_logo') {
+    const accent = theme.iconColor || '#ffffff';
+    return `
+      <g>
+        <line x1="${cxStart + 1.8}" y1="6" x2="${cxStart + 1.8}" y2="${totalLen - 6}" stroke="${accent}" stroke-width="0.3" opacity="0.35" />
+        <line x1="${cxStart + centerW - 1.8}" y1="6" x2="${cxStart + centerW - 1.8}" y2="${totalLen - 6}" stroke="${accent}" stroke-width="0.3" opacity="0.35" />
+        ${buildBottomIcon(theme.iconType, midX, 16, Math.min(5.5, centerW * 0.28), theme.iconColor)}
+        <text x="${midX}" y="${totalLen / 2}" font-size="${Math.min(5.8, centerW * 0.28)}" font-weight="900" letter-spacing="1.4" text-anchor="middle" dominant-baseline="central" fill="${accent}" opacity="0.88" font-family="sans-serif" transform="rotate(90 ${midX} ${totalLen / 2})">OTAMATONE · ${theme.label}</text>
+        ${buildBottomIcon(theme.iconType, midX, totalLen - 16, Math.min(5.5, centerW * 0.28), theme.iconColor)}
+      </g>
+    `;
+  }
+
+  // Rich Theme-Specific Back Artwork ('theme_art')
+  if (themeKey === 'pacman') {
+    const pad = 1.6;
+    const innerW = Math.max(2, centerW - pad * 2);
+    const ghostR = Math.min(4.8, centerW * 0.22);
+    const pacR = Math.min(5.6, centerW * 0.26);
+
+    // Classic blue arcade maze frame + inner track lines
+    let art = `
+      <rect x="${cxStart + pad}" y="3.5" width="${innerW}" height="${totalLen - 7}" rx="2.2" fill="none" stroke="#2563eb" stroke-width="0.7" />
+      <rect x="${cxStart + pad + 1.1}" y="4.6" width="${Math.max(1, innerW - 2.2)}" height="${totalLen - 9.2}" rx="1.6" fill="none" stroke="#1d4ed8" stroke-width="0.35" />
+    `;
+
+    // Dots track down the center (skipping areas where characters sit)
+    const charYs = [
+      totalLen * 0.14, // Blinky
+      totalLen * 0.30, // Pinky
+      totalLen * 0.48, // Pac-Man
+      totalLen * 0.66, // Inky
+      totalLen * 0.82  // Clyde
+    ];
+    for (let y = 11; y <= totalLen - 11; y += 6.5) {
+      const tooClose = charYs.some(cy => Math.abs(y - cy) < ghostR * 1.9);
+      if (!tooClose) {
+        const isPellet = Math.abs(y - totalLen * 0.06) < 4 || Math.abs(y - totalLen * 0.92) < 4;
+        art += `<circle cx="${midX}" cy="${y}" r="${isPellet ? 1.8 : 0.85}" fill="#fde047" />`;
+      }
+    }
+
+    // Arcade maze side bumpers
+    [0.22, 0.39, 0.57, 0.74].forEach(frac => {
+      const by = totalLen * frac;
+      art += `<rect x="${cxStart + pad + 1.8}" y="${by - 2.2}" width="2.0" height="4.4" rx="0.8" fill="none" stroke="#2563eb" stroke-width="0.45" />`;
+      art += `<rect x="${cxStart + centerW - pad - 3.8}" y="${by - 2.2}" width="2.0" height="4.4" rx="0.8" fill="none" stroke="#2563eb" stroke-width="0.45" />`;
+    });
+
+    // Ghosts & Pac-Man chasing upward
+    art += buildPacmanGhost(midX, charYs[0], ghostR, '#ef4444'); // Blinky
+    art += buildPacmanGhost(midX, charYs[1], ghostR, '#f472b6'); // Pinky
+    // Pac-Man facing UP toward ghosts
+    art += `
+      <g transform="translate(${midX}, ${charYs[2]}) rotate(-90)">
+        <path d="M 0 0 L ${pacR * 0.86} ${-pacR * 0.5} A ${pacR} ${pacR} 0 1 0 ${pacR * 0.86} ${pacR * 0.5} Z" fill="#ffdf00" />
+        <circle cx="${-pacR * 0.12}" cy="${-pacR * 0.45}" r="${pacR * 0.14}" fill="#111111" />
+      </g>
+    `;
+    art += buildPacmanGhost(midX, charYs[3], ghostR, '#38bdf8'); // Inky
+    art += buildPacmanGhost(midX, charYs[4], ghostR, '#fb923c'); // Clyde
+
+    // Retro READY! text at bottom
+    art += `<text x="${midX}" y="${totalLen - 8.5}" font-size="2.8" font-weight="900" text-anchor="middle" fill="#ffdf00" font-family="monospace">READY!</text>`;
+    return `<g>${art}</g>`;
+  }
+
+  if (themeKey === 'kirby') {
+    let art = '';
+    for (let y = 14; y < totalLen - 12; y += 22) {
+      art += buildBottomIcon('star', midX, y, Math.min(4.2, centerW * 0.2), '#fde047');
+      art += `<circle cx="${midX - centerW * 0.26}" cy="${y + 11}" r="1.1" fill="#fbcfe8" opacity="0.7" />`;
+      art += `<circle cx="${midX + centerW * 0.26}" cy="${y + 11}" r="1.1" fill="#fbcfe8" opacity="0.7" />`;
+    }
+    return `<g>${art}</g>`;
+  }
+
+  if (themeKey === 'eva01') {
+    let art = '';
+    // Caution stripes top & bottom + neon green hexagons
+    for (let i = 0; i < 6; i++) {
+      const sy = 5 + i * 3.5;
+      art += `<line x1="${cxStart + 2}" y1="${sy}" x2="${cxStart + centerW - 2}" y2="${sy + 2.5}" stroke="#f97316" stroke-width="1.2" opacity="0.8" />`;
+    }
+    for (let y = 36; y < totalLen - 24; y += 20) {
+      const r = Math.min(6.5, centerW * 0.3);
+      const pts = [];
+      for (let a = 0; a < 6; a++) {
+        const ang = (Math.PI / 3) * a - Math.PI / 6;
+        pts.push(`${(midX + r * Math.cos(ang)).toFixed(2)},${(y + r * Math.sin(ang)).toFixed(2)}`);
+      }
+      art += `<polygon points="${pts.join(' ')}" fill="none" stroke="#a3e635" stroke-width="0.6" opacity="0.7" />`;
+    }
+    art += `<text x="${midX}" y="${totalLen - 12}" font-size="3.4" font-weight="900" text-anchor="middle" fill="#a3e635" font-family="sans-serif">UNIT-01</text>`;
+    return `<g>${art}</g>`;
+  }
+
+  if (themeKey === 'miku') {
+    let art = '';
+    for (let y = 10; y < totalLen - 14; y += 5) {
+      const barW = ((Math.sin(y * 0.18) + 1.2) * 0.35) * (centerW - 4);
+      art += `<rect x="${midX - barW / 2}" y="${y}" width="${barW.toFixed(2)}" height="2.2" rx="0.8" fill="#2dd4bf" opacity="0.55" />`;
+    }
+    art += `<text x="${midX}" y="${totalLen - 8}" font-size="3.8" font-weight="900" text-anchor="middle" fill="#f43f5e" font-family="sans-serif">01</text>`;
+    return `<g>${art}</g>`;
+  }
+
+  if (themeKey === 'rainbow') {
+    let art = '';
+    const stripeH = (totalLen - 12) / 21;
+    for (let i = 0; i < 21; i++) {
+      art += `<rect x="${cxStart + 2}" y="${6 + i * stripeH}" width="${centerW - 4}" height="${stripeH - 0.8}" rx="0.6" fill="${RAINBOW_COLORS[i % RAINBOW_COLORS.length]}" opacity="0.78" />`;
+    }
+    return `<g>${art}</g>`;
+  }
+
+  // Default stylish theme art (vertical frame + repeating icons + centered vertical title)
+  const accent = theme.iconColor || '#ffffff';
+  let art = `
+    <rect x="${cxStart + 1.8}" y="4" width="${Math.max(2, centerW - 3.6)}" height="${totalLen - 8}" rx="1.8" fill="none" stroke="${accent}" stroke-width="0.45" opacity="0.45" />
+    ${buildBottomIcon(theme.iconType, midX, 16, Math.min(5.2, centerW * 0.26), accent)}
+    ${buildBottomIcon(theme.iconType, midX, totalLen * 0.32, Math.min(4.2, centerW * 0.21), accent)}
+    <text x="${midX}" y="${totalLen * 0.52}" font-size="${Math.min(5.2, centerW * 0.26)}" font-weight="900" letter-spacing="1.2" text-anchor="middle" dominant-baseline="central" fill="${accent}" opacity="0.9" font-family="sans-serif" transform="rotate(90 ${midX} ${totalLen * 0.52})">${theme.label}</text>
+    ${buildBottomIcon(theme.iconType, midX, totalLen * 0.74, Math.min(4.2, centerW * 0.21), accent)}
+    ${buildBottomIcon(theme.iconType, midX, totalLen - 16, Math.min(5.2, centerW * 0.26), accent)}
+  `;
+  return `<g>${art}</g>`;
+}
+
+function buildCropMarks(w, h) {
+  const m = 2.8;
+  const g = 1.0;
+  return `
+    <g stroke="#64748b" stroke-width="0.25">
+      <line x1="${-g - m}" y1="0" x2="${-g}" y2="0" />
+      <line x1="0" y1="${-g - m}" x2="0" y2="${-g}" />
+      <line x1="${w + g}" y1="0" x2="${w + g + m}" y2="0" />
+      <line x1="${w}" y1="${-g - m}" x2="${w}" y2="${-g}" />
+      <line x1="${-g - m}" y1="${h}" x2="${-g}" y2="${h}" />
+      <line x1="0" y1="${h + g}" x2="0" y2="${h + g + m}" />
+      <line x1="${w + g}" y1="${h}" x2="${w + g + m}" y2="${h}" />
+      <line x1="${w}" y1="${h + g}" x2="${w}" y2="${h + g + m}" />
+    </g>
+  `;
+}
+
+function buildTempRulerSvg(baseWidth, totalLen, capShape, scaleFactor, style, showCropMarks) {
+  const isMemo = style === 'memo';
+  const w = isMemo ? baseWidth + 6 : baseWidth;
+  const rx = capShape === 'capsule' ? Math.min(baseWidth / 2, w / 2) : 0.4;
+
+  let ticks = '';
+  const maxM = Math.floor(totalLen);
+  let bands = '';
+  for (let m = 0; m < totalLen; m += 20) {
+    bands += `<rect x="0" y="${m}" width="${w}" height="${Math.min(10, totalLen - m)}" fill="#f1f5f9" />`;
+  }
+
+  for (let m = 0; m <= maxM; m++) {
+    const is10 = m % 10 === 0;
+    const is5 = !is10 && m % 5 === 0;
+    const stroke = is10 ? '#1d4ed8' : (is5 ? '#dc2626' : '#334155');
+    const sw = is10 ? 0.35 : (is5 ? 0.28 : 0.18);
+
+    if (isMemo) {
+      const tLen = is10 ? 4.2 : (is5 ? 3.0 : 1.8);
+      ticks += `<line x1="0" y1="${m}" x2="${tLen}" y2="${m}" stroke="${stroke}" stroke-width="${sw}" />`;
+      ticks += `<line x1="${w - tLen}" y1="${m}" x2="${w}" y2="${m}" stroke="${stroke}" stroke-width="${sw}" />`;
+      if (is10 && m > 0 && m < totalLen - 3) {
+        ticks += `<line x1="${tLen}" y1="${m}" x2="${w - tLen}" y2="${m}" stroke="#cbd5e1" stroke-width="0.18" stroke-dasharray="0.8,0.8" />`;
+        ticks += `<text x="${w / 2}" y="${m}" font-size="2.6" font-weight="800" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-family="sans-serif">${m}</text>`;
+      } else if (is5 && m > 3 && m < totalLen - 3) {
+        ticks += `<text x="${tLen + 1.6}" y="${m}" font-size="1.7" font-weight="600" text-anchor="middle" dominant-baseline="central" fill="#dc2626" font-family="sans-serif">5</text>`;
+      }
+    } else {
+      const tLen = is10 ? Math.min(3.4, w * 0.28) : (is5 ? Math.min(2.5, w * 0.21) : Math.min(1.5, w * 0.13));
+      ticks += `<line x1="0" y1="${m}" x2="${tLen}" y2="${m}" stroke="${stroke}" stroke-width="${sw}" />`;
+      ticks += `<line x1="${w - tLen}" y1="${m}" x2="${w}" y2="${m}" stroke="${stroke}" stroke-width="${sw}" />`;
+      if (is10 && m > 0 && m < totalLen - 3) {
+        ticks += `<text x="${w / 2}" y="${m}" font-size="2.6" font-weight="800" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-family="sans-serif">${m}</text>`;
+      }
+    }
+  }
+
+  const clipId = `clip_tr_${Math.random().toString(36).slice(2, 8)}`;
+  return `
+    <svg width="${(w * scaleFactor).toFixed(3)}mm" height="${(totalLen * scaleFactor).toFixed(3)}mm" viewBox="0 0 ${w} ${totalLen}" style="overflow:visible; flex-shrink:0;">
+      <defs>
+        <clipPath id="${clipId}">
+          <rect x="0" y="0" width="${w}" height="${totalLen}" rx="${rx}" ry="${rx}" />
+        </clipPath>
+      </defs>
+      <g clip-path="url(#${clipId})">
+        <rect x="0" y="0" width="${w}" height="${totalLen}" fill="#ffffff" />
+        ${bands}
+        ${ticks}
+        <line x1="0" y1="0.2" x2="${w}" y2="0.2" stroke="#dc2626" stroke-width="0.5" />
+        <text x="${w / 2}" y="3.2" font-size="2.1" font-weight="800" text-anchor="middle" fill="#dc2626" font-family="sans-serif">▲ 0mm</text>
+        <text x="${w / 2}" y="${totalLen - 2.6}" font-size="1.9" font-weight="700" text-anchor="middle" fill="#475569" font-family="sans-serif">${totalLen}mm</text>
+      </g>
+      <rect x="0" y="0" width="${w}" height="${totalLen}" rx="${rx}" ry="${rx}" fill="none" stroke="#0f172a" stroke-width="0.35" stroke-dasharray="1.5,0.8" />
+      ${showCropMarks ? buildCropMarks(w, totalLen) : ''}
+    </svg>
+  `;
+}
+
+// Reusable note column renderer (used for single strip AND left/right sides of wrap)
+function buildNoteColumnSvg(offsetX, colW, totalLen, sorted, theme, opts) {
+  const { pointerDir, showSharp, showLine, labelMode, hideOct, minTopBound, maxBotBound } = opts;
+  const padX = 1.0;
+  const blockW = Math.max(3, colW - padX * 2);
+
+  let blocks = '';
+  let prevBotY = minTopBound;
+
+  sorted.forEach((n, idx) => {
+    const prevMm = idx > 0 ? sorted[idx - 1].mm : Math.max(minTopBound, n.mm - 12);
+    const nextMm = idx < sorted.length - 1 ? sorted[idx + 1].mm : Math.min(maxBotBound, n.mm + 12);
+
+    const idealTop = idx > 0 ? (prevMm + n.mm) / 2 + 0.35 : Math.max(minTopBound, n.mm - 6);
+    const idealBot = idx < sorted.length - 1 ? (n.mm + nextMm) / 2 - 0.35 : Math.min(maxBotBound, n.mm + 6);
+
+    const topY = Math.max(minTopBound, idx > 0 ? Math.max(prevBotY + 0.35, idealTop) : idealTop);
+    let botY = Math.min(maxBotBound, idealBot);
+    if (botY - topY < 2.1) botY = Math.min(maxBotBound, topY + 2.1);
+    const h = Math.max(1.9, botY - topY);
+    prevBotY = topY + h;
+
+    let fill = n.isSharp ? theme.sharpFill : theme.naturalFill;
+    if (!n.isSharp && fill === 'rainbow') fill = RAINBOW_COLORS[idx % RAINBOW_COLORS.length];
+    const textColor = n.isSharp ? theme.sharpText : theme.naturalText;
+    const displayLabel = (n.isSharp && !showSharp) ? '' : formatNoteLabelForDevice(n.name, labelMode, hideOct);
+
+    const baseFont = displayLabel.length >= 4 ? 2.4 : (displayLabel.length >= 3 ? 2.75 : 3.3);
+    const fontSize = Math.max(1.65, Math.min(baseFont, h * 0.58));
+    const labelY = Math.max(topY + fontSize * 0.6, Math.min(topY + h - fontSize * 0.6, n.mm));
+
+    const tickLen = Math.min(1.7, blockW * 0.18);
+    let ticksSvg = '';
+    if (showLine) {
+      ticksSvg = `
+        <line x1="${offsetX + padX}" y1="${n.mm}" x2="${offsetX + padX + tickLen}" y2="${n.mm}" stroke="${theme.lineColor}" stroke-width="0.55" />
+        <line x1="${offsetX + padX + blockW - tickLen}" y1="${n.mm}" x2="${offsetX + padX + blockW}" y2="${n.mm}" stroke="${theme.lineColor}" stroke-width="0.55" />
+      `;
+    }
+
+    let pointerSvg = '';
+    const ptrH = Math.min(1.15, h * 0.28);
+    const ptrW = 1.4;
+    if (pointerDir === 'right') {
+      pointerSvg = `<polygon points="${offsetX + colW - 0.15},${n.mm} ${offsetX + colW - 0.15 - ptrW},${n.mm - ptrH} ${offsetX + colW - 0.15 - ptrW},${n.mm + ptrH}" fill="${theme.lineColor}" />`;
+    } else if (pointerDir === 'left') {
+      pointerSvg = `<polygon points="${offsetX + 0.15},${n.mm} ${offsetX + 0.15 + ptrW},${n.mm - ptrH} ${offsetX + 0.15 + ptrW},${n.mm + ptrH}" fill="${theme.lineColor}" />`;
+    }
+
+    blocks += `
+      <rect x="${offsetX + padX}" y="${topY}" width="${blockW}" height="${h}" rx="${Math.min(1.0, h * 0.25)}" fill="${fill}" />
+      ${ticksSvg}
+      ${pointerSvg}
+      ${displayLabel ? `<text x="${offsetX + colW / 2}" y="${labelY}" font-size="${fontSize.toFixed(2)}" font-weight="800" text-anchor="middle" dominant-baseline="central" fill="${textColor}" font-family="sans-serif">${displayLabel}</text>` : ''}
+    `;
+  });
+
+  return blocks;
+}
+
+function buildSingleDeviceStripSvg(dev, themeKey, theme, overrideLabelMode, globalOpts) {
+  const { showCropMarks, bleed, scaleFactor } = globalOpts;
+  const isWrap = (dev.wrapMode || 'wrap') === 'wrap';
+  const sideW = parseFloat(dev.stripWidth) || 13;
+  const totalW = isWrap ? (parseFloat(dev.wrapTotalWidth) || 52) : sideW;
+  const totalLen = parseFloat(dev.totalLength) || 230;
+  const capShape = dev.capShape || 'rect';
+  const attachSide = dev.attachSide || 'left';
+  const showSharp = !!dev.showSharpLabel;
+  const showLine = dev.showCenterLine !== false;
+  const iconMode = dev.iconMode || 'theme';
+  const hideOct = dev.hideOctaveOnSheet !== false;
+  const labelMode = overrideLabelMode || dev.labelMode || 'ko';
+  const sorted = [...(dev.notes || [])].sort((a, b) => a.mm - b.mm);
+
+  const rx = isWrap
+    ? (capShape === 'capsule' ? 3.0 : 0.4)
+    : (capShape === 'capsule' ? sideW / 2 : 0.6);
+
+  const minTopBound = isWrap
+    ? 0.6
+    : (capShape === 'capsule' ? sideW * 0.42 : 1.0);
+  const maxBotBound = totalLen - (
+    iconMode === 'none'
+      ? (isWrap ? 1.0 : (capShape === 'capsule' ? sideW * 0.42 : 1.5))
+      : (isWrap ? 12.5 : (capShape === 'capsule' ? sideW * 0.95 : 13))
+  );
+  const iconType = iconMode === 'none' ? 'none' : (iconMode === 'smile' ? 'smile' : theme.iconType);
+
+  let innerSvg = '';
+
+  if (isWrap) {
+    const centerW = Math.max(0, totalW - sideW * 2);
+    // Left strip: outer edge x=0 touches ribbon sensor -> pointer points LEFT (◀)
+    innerSvg += buildNoteColumnSvg(0, sideW, totalLen, sorted, theme, {
+      pointerDir: 'left', showSharp, showLine, labelMode, hideOct, minTopBound, maxBotBound
+    });
+    // Right strip: outer edge x=totalW touches ribbon sensor -> pointer points RIGHT (▶)
+    innerSvg += buildNoteColumnSvg(totalW - sideW, sideW, totalLen, sorted, theme, {
+      pointerDir: 'right', showSharp, showLine, labelMode, hideOct, minTopBound, maxBotBound
+    });
+    // Bottom icons on left & right strips
+    if (iconType !== 'none') {
+      innerSvg += buildBottomIcon(iconType, sideW / 2, totalLen - sideW * 0.5, sideW * 0.32, theme.iconColor);
+      innerSvg += buildBottomIcon(iconType, totalW - sideW / 2, totalLen - sideW * 0.5, sideW * 0.32, theme.iconColor);
+    }
+    // Center back theme design
+    innerSvg += buildWrapCenterArt(themeKey, theme, sideW, centerW, totalLen, dev.wrapBackStyle || 'theme_art', dev);
+
+    // Optional subtle fold/boundary guide lines
+    if (dev.showWrapFoldLines !== false && centerW > 2) {
+      innerSvg += `
+        <line x1="${sideW}" y1="0" x2="${sideW}" y2="${totalLen}" stroke="#ffffff" stroke-opacity="0.28" stroke-width="0.25" stroke-dasharray="1.5,1.5" />
+        <line x1="${totalW - sideW}" y1="0" x2="${totalW - sideW}" y2="${totalLen}" stroke="#ffffff" stroke-opacity="0.28" stroke-width="0.25" stroke-dasharray="1.5,1.5" />
+      `;
+    }
+  } else {
+    const pointerDir = attachSide === 'left' ? 'right' : (attachSide === 'right' ? 'left' : 'none');
+    innerSvg += buildNoteColumnSvg(0, sideW, totalLen, sorted, theme, {
+      pointerDir, showSharp, showLine, labelMode, hideOct, minTopBound, maxBotBound
+    });
+    innerSvg += buildBottomIcon(iconType, sideW / 2, totalLen - sideW * 0.55, sideW * 0.34, theme.iconColor);
+  }
+
+  const bleedRect = bleed > 0
+    ? `<rect x="${-bleed}" y="${-bleed}" width="${totalW + bleed * 2}" height="${totalLen + bleed * 2}" rx="${rx + (capShape === 'capsule' ? bleed : 0)}" ry="${rx + (capShape === 'capsule' ? bleed : 0)}" fill="${theme.bg}" />`
+    : '';
+
+  return `
+    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${(totalW * scaleFactor).toFixed(3)}mm" height="${(totalLen * scaleFactor).toFixed(3)}mm" viewBox="0 0 ${totalW} ${totalLen}" style="overflow:visible; flex-shrink:0;">
+      ${bleedRect}
+      <rect x="0" y="0" width="${totalW}" height="${totalLen}" rx="${rx}" ry="${rx}" fill="${theme.bg}" stroke="${theme.border}" stroke-width="0.35" ${bleed > 0 ? 'stroke-dasharray="1.2,0.8"' : ''} />
+      ${innerSvg}
+      ${showCropMarks ? buildCropMarks(totalW, totalLen) : ''}
+    </svg>
+  `;
+}
+
+function renderStrips() {
+  const printMode = document.getElementById('printMode').value;
+  const alignMode = document.getElementById('alignMode').value;
+  const stripGapSel = document.getElementById('stripGap').value;
+  const multiStyleMode = document.getElementById('multiStyleMode').value;
+  const hideHeaderFooter = document.getElementById('hideHeaderFooter').checked;
+  const showReuseCutGuide = document.getElementById('showReuseCutGuide').checked;
+  const showDeviceTag = document.getElementById('showDeviceTag').checked;
+  const showRuler = document.getElementById('showRuler').checked;
+  const showCropMarks = document.getElementById('showCropMarks').checked;
+  const bleed = parseFloat(document.getElementById('bleedMm').value) || 0;
+  const tempRulerStyle = document.getElementById('tempRulerStyle').value;
+
+  const measured = parseFloat(document.getElementById('measuredRulerMm').value) || 100;
+  const scaleFactor = 100 / Math.max(85, Math.min(115, measured));
+  const pct = (scaleFactor * 100).toFixed(2);
+  document.getElementById('calibInfo').textContent =
+    Math.abs(measured - 100) < 0.05 ? '배율 보정: 100.00% (보정 없음)' : `배율 보정 적용됨: ${pct}% (실측 ${measured}mm 기준)`;
+
+  const sheetEl = document.getElementById('a4Sheet');
+  const headerEl = document.getElementById('sheetHeader');
+  const footerEl = document.getElementById('sheetFooter');
+  const areaEl = document.getElementById('stripsArea');
+
+  sheetEl.classList.toggle('align-left-mode', alignMode === 'left');
+  headerEl.classList.toggle('hidden-el', hideHeaderFooter);
+  footerEl.classList.toggle('hidden-el', hideHeaderFooter);
+  areaEl.classList.toggle('left-aligned', alignMode === 'left');
+
+  const activeDev = getActiveDevice();
+
+  // Build print queue
+  const queue = [];
+  if (printMode === 'temp_ruler') {
+    const cnt = Math.max(1, activeDev.copies || 2);
+    for (let c = 0; c < cnt; c++) {
+      queue.push({
+        type: 'temp_ruler',
+        tag: `${activeDev.name} 자`,
+        width: tempRulerStyle === 'memo' ? (activeDev.stripWidth + 6) : activeDev.stripWidth,
+        length: activeDev.totalLength,
+        svg: buildTempRulerSvg(activeDev.stripWidth, activeDev.totalLength, 'rect', scaleFactor, tempRulerStyle, showCropMarks)
+      });
+    }
+  } else {
+    devices.forEach(dev => {
+      const cnt = parseInt(dev.copies, 10) || 0;
+      if (cnt <= 0) return;
+      const baseThemeKey = (dev.theme === 'custom' || THEMES[dev.theme]) ? dev.theme : 'pacman';
+      const baseTheme = getDeviceThemeObject(dev, baseThemeKey);
+      const mixQueue = [baseThemeKey, ...POPULAR_MIX_ORDER.filter(k => k !== baseThemeKey)];
+      const isWrap = (dev.wrapMode || 'wrap') === 'wrap';
+      const itemW = isWrap ? (parseFloat(dev.wrapTotalWidth) || 52) : (parseFloat(dev.stripWidth) || 13);
+
+      for (let c = 0; c < cnt; c++) {
+        let tKey = baseThemeKey;
+        let tObj = baseTheme;
+        let langOverride = null;
+        if (cnt > 1 && multiStyleMode === 'theme_mix') {
+          tKey = mixQueue[c % mixQueue.length];
+          tObj = getDeviceThemeObject(dev, tKey);
+        } else if (cnt > 1 && multiStyleMode === 'lang_mix') {
+          if (dev.labelMode === 'ko') langOverride = (c % 2 === 0) ? 'ko' : 'en';
+          else if (dev.labelMode === 'en') langOverride = (c % 2 === 0) ? 'en' : 'ko';
+          else langOverride = ['both', 'ko', 'en'][c % 3];
+        }
+        queue.push({
+          type: 'note',
+          tag: isWrap ? `${dev.name} (${itemW}mm 랩핑)` : dev.name,
+          width: itemW,
+          length: parseFloat(dev.totalLength) || 230,
+          svg: buildSingleDeviceStripSvg(dev, tKey, tObj, langOverride, { showCropMarks, bleed, scaleFactor })
+        });
+      }
+    });
+
+    if (printMode === 'both') {
+      queue.push({
+        type: 'temp_ruler',
+        tag: `${activeDev.name} 자`,
+        width: tempRulerStyle === 'memo' ? (activeDev.stripWidth + 6) : activeDev.stripWidth,
+        length: activeDev.totalLength,
+        svg: buildTempRulerSvg(activeDev.stripWidth, activeDev.totalLength, 'rect', scaleFactor, tempRulerStyle, showCropMarks)
+      });
+    }
+  }
+
+  const totalItems = queue.length;
+  let gapMm = 10;
+  if (stripGapSel === 'auto') {
+    const rawSum = queue.reduce((a, q) => a + q.width, 0);
+    if (rawSum > 150) gapMm = 6;
+    else if (totalItems <= 3) gapMm = 10;
+    else if (totalItems <= 5) gapMm = 8;
+    else gapMm = 5;
+  } else {
+    gapMm = parseFloat(stripGapSel) || 8;
+  }
+  if (bleed > 0) gapMm = Math.max(gapMm, bleed * 2 + 1.8);
+
+  const maxLen = queue.length ? Math.max(...queue.map(q => q.length)) : (activeDev.totalLength || 230);
+  const sumWidths = queue.reduce((acc, q) => acc + q.width, 0);
+  const rulerW = (showRuler && printMode !== 'temp_ruler' && totalItems > 0) ? (11 + gapMm) : 0;
+  const usedW = Math.round((rulerW + sumWidths + Math.max(0, totalItems - 1) * gapMm + bleed * 2 + (alignMode === 'left' ? 12 : 20)) * 10) / 10;
+  const remainW = Math.max(0, Math.round((210 - usedW) * 10) / 10);
+
+  const infoBox = document.getElementById('reuseInfoBox');
+  if (totalItems === 0) {
+    infoBox.style.background = '#fefce8';
+    infoBox.style.color = '#854d0e';
+    infoBox.textContent = '⚠️ 출력할 수량이 0입니다. 위에서 기기의 출력 수량을 1 이상으로 선택하세요.';
+  } else if (usedW > 206) {
+    infoBox.style.background = '#fef2f2';
+    infoBox.style.color = '#b91c1c';
+    infoBox.textContent = `⚠️ 총 ${totalItems}장 가로폭(${usedW}mm)이 A4(210mm)를 초과합니다. 52mm 랩핑은 A4에 최대 3장까지 들어갑니다.`;
+  } else if (alignMode === 'left') {
+    infoBox.style.background = '#dcfce7';
+    infoBox.style.color = '#15803d';
+    infoBox.textContent = `✅ 총 ${totalItems}장 · 좌측 사용 약 ${usedW}mm → 오른쪽 약 ${remainW}mm 라벨지 재사용 가능`;
+  } else {
+    infoBox.style.background = '#eff6ff';
+    infoBox.style.color = '#1d4ed8';
+    infoBox.textContent = `📄 총 ${totalItems}장 · A4 가로 210mm 중 약 ${usedW}mm 사용 (간격 ${gapMm}mm)`;
+  }
+
+  // Header & Footer
+  const activeDevicesPrinted = devices.filter(d => (parseInt(d.copies, 10) || 0) > 0);
+  if (printMode === 'temp_ruler') {
+    document.getElementById('sheetTitle').textContent = `OTAMATONE TEMPORARY MEASURING RULER — ${activeDev.name}`;
+    document.getElementById('sheetMeta').textContent =
+      `A4 (210×297mm) · 0~${activeDev.totalLength}mm (1mm 단위)`;
+    document.getElementById('footerGuideText').textContent =
+      '※ 점선을 따라 자른 뒤 상단 0mm 끝을 오타마톤 줄기 시작점에 맞춰 테이프로 임시 부착하고 음정 좌표를 읽으세요.';
+  } else {
+    const devSummary = activeDevicesPrinted.map(d => `${d.name}(${d.wrapMode === 'wrap' ? d.wrapTotalWidth + 'mm랩핑' : d.stripWidth + 'mm띠'}×${d.copies})`).join(' · ') || '없음';
+    document.getElementById('sheetTitle').textContent =
+      activeDevicesPrinted.length > 1
+        ? `OTAMATONE MULTI-DEVICE CUSTOM OVERLAY (${activeDevicesPrinted.length}대 통합)`
+        : `OTAMATONE CUSTOM OVERLAY — ${activeDevicesPrinted[0] ? activeDevicesPrinted[0].name : activeDev.name}`;
+    document.getElementById('sheetMeta').textContent = `A4 (210×297mm) · ${devSummary}`;
+    document.getElementById('footerGuideText').textContent =
+      '※ 전체 랩핑은 좌측 끝(◀)을 리본 센서 경계에 맞춰 상단(0mm)부터 붙인 뒤 뒷면을 감아 반대쪽 경계에 붙이세요.';
+  }
+
+  document.getElementById('footerScaleText').textContent =
+    Math.abs(measured - 100) >= 0.05
+      ? `Calibrated ${pct}% (100mm 실측 ${measured}mm 보정 적용)`
+      : `Scale 1:1 (mm) · 우측 상단 100mm 기준자로 프린터 오차 확인`;
+
+  // Left reference ruler
+  let rulerHtml = '';
+  if (showRuler && printMode !== 'temp_ruler' && totalItems > 0) {
+    let lines = '';
+    for (let m = 0; m <= maxLen; m += 10) {
+      lines += `
+        <line x1="6" y1="${m}" x2="10" y2="${m}" stroke="#64748b" stroke-width="0.35" />
+        <text x="5" y="${m + 0.9}" font-size="2.6" text-anchor="end" fill="#475569" font-family="sans-serif">${m}</text>
+      `;
+    }
+    rulerHtml = `
+      <div class="strip-col">
+        ${showDeviceTag ? `<div class="strip-top-tag spacer">mm</div>` : ''}
+        <svg width="${(11 * scaleFactor).toFixed(3)}mm" height="${(maxLen * scaleFactor).toFixed(3)}mm" viewBox="0 0 11 ${maxLen}" style="overflow:visible; flex-shrink:0;">
+          ${lines}
+        </svg>
+      </div>
+    `;
+  }
+
+  let colsHtml = rulerHtml;
+  queue.forEach(item => {
+    colsHtml += `
+      <div class="strip-col">
+        ${showDeviceTag ? `<div class="strip-top-tag">${escapeHtml(item.tag)}</div>` : ''}
+        ${item.svg}
+      </div>
+    `;
+  });
+
+  if (alignMode === 'left' && showReuseCutGuide && totalItems > 0 && usedW < 195) {
+    colsHtml += `<div class="reuse-cut-guide">✂ 우측 라벨지 재사용 절취선 (이 선 오른쪽 보관)</div>`;
+  }
+
+  areaEl.innerHTML = `<div class="strips-row" style="gap:${gapMm}mm;">${colsHtml}</div>`;
+}
+
+function renderAll() {
+  renderDeviceTabs();
+  renderTable();
+  renderStrips();
+  saveState();
+}
+
+/* ---------------- Persistence (localStorage + JSON) ---------------- */
+function collectAllState() {
+  return {
+    version: 9,
+    activeDeviceIdx,
+    printMode: document.getElementById('printMode').value,
+    tempRulerStyle: document.getElementById('tempRulerStyle').value,
+    alignMode: document.getElementById('alignMode').value,
+    stripGap: document.getElementById('stripGap').value,
+    multiStyleMode: document.getElementById('multiStyleMode').value,
+    bleedMm: document.getElementById('bleedMm').value,
+    measuredRulerMm: parseFloat(document.getElementById('measuredRulerMm').value),
+    a4Freq: parseFloat(document.getElementById('a4Freq').value),
+    octaveRange: document.getElementById('octaveRange').value,
+    noiseGate: parseFloat(document.getElementById('noiseGate').value),
+    micGain: parseFloat(document.getElementById('micGain').value),
+    micDeviceId: document.getElementById('micDeviceSelect').value,
+    showDeviceTag: document.getElementById('showDeviceTag').checked,
+    hideHeaderFooter: document.getElementById('hideHeaderFooter').checked,
+    showReuseCutGuide: document.getElementById('showReuseCutGuide').checked,
+    showCropMarks: document.getElementById('showCropMarks').checked,
+    showRuler: document.getElementById('showRuler').checked,
+    devices
+  };
+}
+
+function applyGlobalSettings(data) {
+  if (!data || typeof data !== 'object') return;
+  if (data.printMode) document.getElementById('printMode').value = data.printMode;
+  if (data.tempRulerStyle) document.getElementById('tempRulerStyle').value = data.tempRulerStyle;
+  if (data.alignMode) document.getElementById('alignMode').value = data.alignMode;
+  if (data.stripGap) document.getElementById('stripGap').value = data.stripGap;
+  if (data.multiStyleMode) document.getElementById('multiStyleMode').value = data.multiStyleMode;
+  if (data.bleedMm !== undefined) document.getElementById('bleedMm').value = String(data.bleedMm);
+  if (data.measuredRulerMm) document.getElementById('measuredRulerMm').value = data.measuredRulerMm;
+  if (data.a4Freq) document.getElementById('a4Freq').value = data.a4Freq;
+  if (data.octaveRange && OCTAVE_RANGES[data.octaveRange]) document.getElementById('octaveRange').value = data.octaveRange;
+  if (data.noiseGate) document.getElementById('noiseGate').value = data.noiseGate;
+  if (data.micGain) document.getElementById('micGain').value = data.micGain;
+  if (typeof data.showDeviceTag === 'boolean') document.getElementById('showDeviceTag').checked = data.showDeviceTag;
+  if (typeof data.hideHeaderFooter === 'boolean') document.getElementById('hideHeaderFooter').checked = data.hideHeaderFooter;
+  if (typeof data.showReuseCutGuide === 'boolean') document.getElementById('showReuseCutGuide').checked = data.showReuseCutGuide;
+  if (typeof data.showCropMarks === 'boolean') document.getElementById('showCropMarks').checked = data.showCropMarks;
+  if (typeof data.showRuler === 'boolean') document.getElementById('showRuler').checked = data.showRuler;
+}
+
+function applySingleDeviceData(targetDev, data) {
+  if (data.name) targetDev.name = data.name;
+  if (data.wrapMode) targetDev.wrapMode = data.wrapMode;
+  if (data.wrapTotalWidth) targetDev.wrapTotalWidth = parseFloat(data.wrapTotalWidth);
+  if (data.wrapBackStyle) targetDev.wrapBackStyle = data.wrapBackStyle;
+  if (data.wrapCustomText !== undefined) targetDev.wrapCustomText = data.wrapCustomText;
+  if (data.wrapCustomTextSize !== undefined) targetDev.wrapCustomTextSize = parseFloat(data.wrapCustomTextSize) || 5.5;
+  if (data.wrapImageData !== undefined) targetDev.wrapImageData = data.wrapImageData;
+  if (data.wrapImageFit) targetDev.wrapImageFit = data.wrapImageFit;
+  if (data.wrapImageOpacity !== undefined) targetDev.wrapImageOpacity = parseInt(data.wrapImageOpacity, 10);
+  if (typeof data.showWrapFoldLines === 'boolean') targetDev.showWrapFoldLines = data.showWrapFoldLines;
+  if (data.modelPreset) targetDev.modelPreset = data.modelPreset;
+  if (data.theme && (data.theme === 'custom' || THEMES[data.theme])) targetDev.theme = data.theme;
+  if (data.customColors && typeof data.customColors === 'object') targetDev.customColors = { ...targetDev.customColors, ...data.customColors };
+  if (data.capShape) targetDev.capShape = data.capShape;
+  if (data.attachSide) targetDev.attachSide = data.attachSide;
+  if (data.totalLength) targetDev.totalLength = parseFloat(data.totalLength);
+  if (data.stripWidth) targetDev.stripWidth = parseFloat(data.stripWidth);
+  if (data.labelMode) targetDev.labelMode = data.labelMode;
+  if (data.iconMode) targetDev.iconMode = data.iconMode;
+  if (typeof data.hideOctaveOnSheet === 'boolean') targetDev.hideOctaveOnSheet = data.hideOctaveOnSheet;
+  if (typeof data.showSharpLabel === 'boolean') targetDev.showSharpLabel = data.showSharpLabel;
+  if (typeof data.showCenterLine === 'boolean') targetDev.showCenterLine = data.showCenterLine;
+  if (data.copies !== undefined) targetDev.copies = parseInt(data.copies, 10);
+  else if (data.copyCount !== undefined) targetDev.copies = Math.min(8, parseInt(data.copyCount, 10) || 1);
+  if (Array.isArray(data.notes)) targetDev.notes = data.notes;
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(collectAllState()));
+    document.getElementById('saveBadge').textContent = '자동 저장됨';
+  } catch (e) {}
+}
+
+function loadState() {
+  try {
+    const raw8 = localStorage.getItem(STORAGE_KEY);
+    if (raw8) {
+      const parsed = JSON.parse(raw8);
+      applyGlobalSettings(parsed);
+      if (Array.isArray(parsed.devices) && parsed.devices.length) {
+        devices = parsed.devices;
+        activeDeviceIdx = Math.min(parsed.activeDeviceIdx || 0, devices.length - 1);
+      }
+      return parsed.micDeviceId || null;
+    }
+    for (const k of PREV_KEYS) {
+      const rawPrev = localStorage.getItem(k);
+      if (rawPrev) {
+        const parsed = JSON.parse(rawPrev);
+        applyGlobalSettings(parsed);
+        if (Array.isArray(parsed.devices) && parsed.devices.length) {
+          devices = parsed.devices.map((d, idx) => createDefaultDevice(idx + 1, d));
+          activeDeviceIdx = Math.min(parsed.activeDeviceIdx || 0, devices.length - 1);
+        } else {
+          const migrated = createDefaultDevice(1);
+          applySingleDeviceData(migrated, parsed);
+          devices = [migrated];
+          activeDeviceIdx = 0;
+        }
+        return parsed.micDeviceId || null;
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+
+function resetStorage() {
+  if (!confirm('저장된 모든 기기와 설정을 초기화할까요?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+function exportActiveDeviceJSON() {
+  const dev = getActiveDevice();
+  const safeName = (dev.name || 'device').replace(/[^a-zA-Z0-9가-힣_-]/g, '_');
+  const blob = new Blob([JSON.stringify(dev, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `otamatone_${safeName}_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+}
+
+function importDeviceJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      const dev = getActiveDevice();
+      const prevWrapMode = dev.wrapMode;
+      const prevWrapW = dev.wrapTotalWidth;
+      if (Array.isArray(data.devices) && data.devices.length) {
+        applySingleDeviceData(dev, data.devices[0]);
+      } else {
+        applySingleDeviceData(dev, data);
+      }
+      // Keep wrap mode if legacy JSON didn't specify wrapMode
+      if (!data.wrapMode) {
+        dev.wrapMode = prevWrapMode;
+        dev.wrapTotalWidth = prevWrapW;
+      }
+      syncFormFromActiveDevice();
+      renderAll();
+    } catch (err) {
+      alert('JSON 파일을 읽는 중 오류가 발생했습니다.');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function exportAllJSON() {
+  const blob = new Blob([JSON.stringify(collectAllState(), null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `otamatone_all_devices_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+}
+
+function importAllJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      applyGlobalSettings(data);
+      if (Array.isArray(data.devices) && data.devices.length) {
+        devices = data.devices.map((d, idx) => createDefaultDevice(idx + 1, d));
+        activeDeviceIdx = Math.min(data.activeDeviceIdx || 0, devices.length - 1);
+      } else if (Array.isArray(data.notes)) {
+        applySingleDeviceData(getActiveDevice(), data);
+      }
+      syncFormFromActiveDevice();
+      updateGateMarker();
+      updateMicGain();
+      onOctaveRangeChange();
+      renderAll();
+    } catch (err) {
+      alert('백업 JSON 파일을 읽는 중 오류가 발생했습니다.');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+
+/* ---------------- SVG Vector Download ---------------- */
+function downloadActiveDeviceSVG() {
+  const dev = getActiveDevice();
+  const bleed = parseFloat(document.getElementById('bleedMm').value) || 0;
+  const showCropMarks = document.getElementById('showCropMarks').checked;
+  const measured = parseFloat(document.getElementById('measuredRulerMm').value) || 100;
+  const scaleFactor = 100 / Math.max(85, Math.min(115, measured));
+  const themeKey = (dev.theme === 'custom' || THEMES[dev.theme]) ? dev.theme : 'pacman';
+  const themeObj = getDeviceThemeObject(dev, themeKey);
+
+  const isWrap = (dev.wrapMode || 'wrap') === 'wrap';
+  const totalW = isWrap ? (parseFloat(dev.wrapTotalWidth) || 52) : (parseFloat(dev.stripWidth) || 13);
+  const totalLen = parseFloat(dev.totalLength) || 230;
+  const margin = Math.max(bleed, showCropMarks ? 4.5 : 0.5);
+
+  const rawSvg = buildSingleDeviceStripSvg(dev, themeKey, themeObj, null, { showCropMarks, bleed, scaleFactor });
+  // Expand viewBox slightly to include bleed/crop marks cleanly in external vector editors
+  const finalW = ((totalW + margin * 2) * scaleFactor).toFixed(3);
+  const finalH = ((totalLen + margin * 2) * scaleFactor).toFixed(3);
+  const adjustedSvg = rawSvg.replace(
+    /width="[^"]+" height="[^"]+" viewBox="[^"]+"/,
+    `width="${finalW}mm" height="${finalH}mm" viewBox="${-margin} ${-margin} ${(totalW + margin * 2).toFixed(2)} ${(totalLen + margin * 2).toFixed(2)}"`
+  );
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+${adjustedSvg.trim()}`;
+  const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+  const a = document.createElement('a');
+  const safeName = (dev.name || 'otamatone').replace(/[^a-zA-Z0-9가-힣_-]/g, '_');
+  a.href = URL.createObjectURL(blob);
+  a.download = `otamatone_${safeName}_${isWrap ? totalW + 'mm_wrap' : 'strip'}.svg`;
+  a.click();
+  showToast('1:1 벡터 SVG 파일이 저장되었습니다.');
+}
+
+/* ---------------- Share Link (PC <-> Mobile) ---------------- */
+function uint8ToBase64Url(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function base64UrlToUint8(str) {
+  const b64 = str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4);
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+async function compressPayload(jsonStr) {
+  const rawBytes = new TextEncoder().encode(jsonStr);
+  if (typeof CompressionStream !== 'undefined') {
+    const cs = new CompressionStream('deflate-raw');
+    const writer = cs.writable.getWriter();
+    writer.write(rawBytes);
+    writer.close();
+    const compressed = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+    return 'z_' + uint8ToBase64Url(compressed);
+  }
+  return 'p_' + uint8ToBase64Url(rawBytes);
+}
+
+async function decompressPayload(encoded) {
+  if (encoded.startsWith('z_') && typeof DecompressionStream !== 'undefined') {
+    const bytes = base64UrlToUint8(encoded.slice(2));
+    const ds = new DecompressionStream('deflate-raw');
+    const writer = ds.writable.getWriter();
+    writer.write(bytes);
+    writer.close();
+    const out = await new Response(ds.readable).arrayBuffer();
+    return new TextDecoder().decode(out);
+  }
+  const raw = encoded.startsWith('p_') ? encoded.slice(2) : encoded;
+  return new TextDecoder().decode(base64UrlToUint8(raw));
+}
+
+async function copyShareLink() {
+  try {
+    const state = collectAllState();
+    let hadImages = false;
+    // Strip heavy base64 images so URL stays compact and works everywhere
+    const cleanDevices = state.devices.map(d => {
+      const copy = { ...d };
+      if (copy.wrapImageData) {
+        hadImages = true;
+        copy.wrapImageData = '';
+      }
+      return copy;
+    });
+    const shareObj = { ...state, devices: cleanDevices };
+    delete shareObj.micDeviceId;
+
+    const encoded = await compressPayload(JSON.stringify(shareObj));
+    const baseUrl = window.location.href.split('#')[0];
+    const shareUrl = `${baseUrl}#share=${encoded}`;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(shareUrl);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = shareUrl;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    showToast(
+      hadImages
+        ? '공유 링크 복사 완료! (용량상 업로드 이미지는 제외됨)'
+        : '공유 링크가 복사되었습니다! 다른 기기에서 열어보세요.'
+    );
+  } catch (err) {
+    alert('공유 링크 생성 중 오류가 발생했습니다.');
+  }
+}
+
+async function tryLoadFromShareHash() {
+  const hash = window.location.hash || '';
+  if (!hash.startsWith('#share=')) return false;
+  try {
+    const encoded = hash.slice('#share='.length);
+    const jsonStr = await decompressPayload(encoded);
+    const data = JSON.parse(jsonStr);
+    applyGlobalSettings(data);
+    if (Array.isArray(data.devices) && data.devices.length) {
+      devices = data.devices.map((d, idx) => createDefaultDevice(idx + 1, d));
+      activeDeviceIdx = Math.min(data.activeDeviceIdx || 0, devices.length - 1);
+    }
+    // Clean URL hash so later edits aren't overwritten on refresh
+    if (history.replaceState) {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    showToast('공유 링크의 기기 설정과 실측 좌표를 불러왔습니다!');
+    return true;
+  } catch (err) {
+    console.error('Share link decode error:', err);
+    return false;
+  }
+}
+
+/* ---------------- Event Binding & Init ---------------- */
+[
+  'wrapTotalWidth', 'wrapBackStyle', 'wrapCustomText', 'wrapCustomTextSize',
+  'wrapImageFit', 'wrapImageOpacity', 'showWrapFoldLines',
+  'themeSelect', 'ccBg', 'ccNaturalFill', 'ccNaturalText', 'ccSharpFill', 'ccSharpText', 'ccLineColor',
+  'capShapeSelect', 'attachSide', 'totalLength', 'stripWidth',
+  'labelMode', 'iconMode', 'hideOctaveOnSheet', 'showSharpLabel', 'showCenterLine'
+].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => {
+    if (id === 'totalLength' || id === 'stripWidth' || id === 'wrapTotalWidth') {
+      document.getElementById('modelPreset').value = 'custom';
+    }
+    syncActiveDeviceFromForm();
+    renderDeviceTabs();
+    renderStrips();
+    saveState();
+  });
+});
+
+[
+  'printMode', 'tempRulerStyle', 'stripGap', 'multiStyleMode', 'bleedMm',
+  'measuredRulerMm', 'showDeviceTag', 'hideHeaderFooter', 'showReuseCutGuide',
+  'showCropMarks', 'showRuler'
+].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => {
+    renderStrips();
+    saveState();
+  });
+});
+
+document.getElementById('a4Freq').addEventListener('input', saveState);
+
+const savedMicId = loadState();
+syncFormFromActiveDevice();
+updateGateMarker();
+updateMicGain();
+refreshMicDevices(savedMicId);
+renderVerifyRuler();
+
+tryLoadFromShareHash().then(loaded => {
+  if (loaded) {
+    syncFormFromActiveDevice();
+    updateGateMarker();
+    updateMicGain();
+    onOctaveRangeChange();
+    renderAll();
+    fitA4Preview();
+  }
+});
+
+/* ---------------- Mobile Responsive View & A4 Auto-Scale ---------------- */
+function setMobileView(view) {
+  const isPreview = view === 'preview';
+  document.body.classList.toggle('mobile-view-preview', isPreview);
+  document.body.classList.toggle('mobile-view-editor', !isPreview);
+  document.getElementById('tabBtnEditor').classList.toggle('active', !isPreview);
+  document.getElementById('tabBtnPreview').classList.toggle('active', isPreview);
+  if (isPreview) {
+    renderStrips();
+    requestAnimationFrame(fitA4Preview);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+}
+
+function fitA4Preview() {
+  const wrap = document.getElementById('sheetScalerWrap');
+  const sheet = document.getElementById('a4Sheet');
+  if (!wrap || !sheet) return;
+
+  // Reset first to measure natural 210mm x 297mm pixel size
+  sheet.style.transform = 'none';
+  wrap.style.height = 'auto';
+
+  const isCompact = window.innerWidth <= 1024;
+  if (!isCompact) return;
+
+  const availW = Math.max(240, wrap.clientWidth - 4);
+  const sheetW = sheet.offsetWidth || 794;
+  const sheetH = sheet.offsetHeight || 1123;
+  const scale = Math.min(1, availW / sheetW);
+
+  sheet.style.transform = `scale(${scale.toFixed(4)})`;
+  wrap.style.height = `${Math.ceil(sheetH * scale) + 12}px`;
+}
+
+window.addEventListener('resize', fitA4Preview);
+window.addEventListener('beforeprint', () => {
+  const sheet = document.getElementById('a4Sheet');
+  const wrap = document.getElementById('sheetScalerWrap');
+  if (sheet) sheet.style.transform = 'none';
+  if (wrap) wrap.style.height = 'auto';
+});
+window.addEventListener('afterprint', fitA4Preview);
+
+renderAll();
+fitA4Preview();
+</script>
+</body>
+</html>
