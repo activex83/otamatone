@@ -1234,7 +1234,7 @@
         <label class="field">
           오타마톤 음역대 필터
           <select id="octaveRange" onchange="onOctaveRangeChange()">
-            <option value="mid" selected>Mid 중음 추천 (160~950Hz)</option>
+            <option value="mid" selected>Mid 중음 추천 (도3~ · 120~950Hz)</option>
             <option value="low">Low 저음 (70~460Hz)</option>
             <option value="hi">Hi 고음 (340~2200Hz)</option>
             <option value="all">전체 음역대 (70~2200Hz)</option>
@@ -1347,7 +1347,7 @@ const MODEL_PRESETS = {
 
 const OCTAVE_RANGES = {
   low: { minFreq: 70, maxFreq: 460, hp: 65, lp: 520 },
-  mid: { minFreq: 160, maxFreq: 950, hp: 145, lp: 1100 },
+  mid: { minFreq: 120, maxFreq: 950, hp: 105, lp: 1100 },
   hi:  { minFreq: 340, maxFreq: 2200, hp: 310, lp: 2500 },
   all: { minFreq: 70, maxFreq: 2200, hp: 65, lp: 2500 }
 };
