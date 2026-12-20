@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>오타마톤 맞춤형 음계 시트지 생성기 v9 (커스텀 디자인 · 공유 링크 · SVG · 오타 감지)</title>
+<title>오타마톤 맞춤형 음계 시트지 생성기 v10 (피아노·네온·텍스처 · 끝단 재단선 · 튜너)</title>
 <style>
   :root {
     --bg: #f4f6f9;
@@ -840,7 +840,7 @@
 <div class="app">
   <aside class="sidebar">
     <h1>
-      <span>🎵 오타마톤 맞춤 시트지 v9</span>
+      <span>🎵 오타마톤 맞춤 시트지 v10</span>
       <span class="save-badge" id="saveBadge">자동 저장됨</span>
     </h1>
     <p class="subtitle">한쪽 면 띠는 물론, 리본 센서 제외 <b>전체 둘레 랩핑(52mm)</b>으로 좌우 음계 + 뒷면 테마 디자인까지 한 번에 제작합니다.</p>
@@ -926,7 +926,7 @@
           <label class="color-field">온음 글자<input type="color" id="ccNaturalText" value="#0f172a" /></label>
           <label class="color-field">반음 블록<input type="color" id="ccSharpFill" value="#0f172a" /></label>
           <label class="color-field">반음 글자<input type="color" id="ccSharpText" value="#e2e8f0" /></label>
-          <label class="color-field">기준선/화살표<input type="color" id="ccLineColor" value="#facc15" /></label>
+          <label class="color-field">정음 기준선<input type="color" id="ccLineColor" value="#facc15" /></label>
         </div>
       </div>
 
@@ -987,11 +987,18 @@
           </div>
         </div>
 
+        <div style="margin-top:8px;">
+          <label class="field">
+            뒷면 미니 배지 문구 (한정판 느낌 · 비우면 숨김)
+            <input type="text" id="wrapBadgeText" placeholder="예: CUSTOM EDITION / No. 01" maxlength="24" value="CUSTOM EDITION" />
+          </label>
+        </div>
+
         <div class="checkbox-row" style="margin-top:6px;">
-          <label><input type="checkbox" id="showWrapFoldLines" checked /> 좌/우 음계 경계 점선 표시</label>
+          <label title="도안 내부에 점선을 그리지 않고 위아래 바깥쪽 끝단에만 짧은 접힘 눈금을 표시합니다"><input type="checkbox" id="showWrapFoldLines" checked /> 좌/우 경계 끝단 눈금 (도안 바깥쪽)</label>
         </div>
         <div class="wrap-breakdown" id="wrapBreakdown">
-          <span>구성: 좌 13mm(◀) | 중앙 26mm | 우 13mm(▶)</span>
+          <span>구성: 좌 13mm | 중앙 26mm | 우 13mm</span>
           <span>총 52mm</span>
         </div>
       </div>
@@ -1027,9 +1034,9 @@
         <label class="field" id="attachSideField">
           줄기 부착 위치
           <select id="attachSide">
-            <option value="left">줄기 왼쪽 (우측 ▶)</option>
-            <option value="right">줄기 오른쪽 (좌측 ◀)</option>
-            <option value="none">화살표 없음</option>
+            <option value="left">줄기 왼쪽 부착</option>
+            <option value="right">줄기 오른쪽 부착</option>
+            <option value="none">중앙 대칭</option>
           </select>
         </label>
         <label class="field">
@@ -1042,7 +1049,26 @@
         </label>
       </div>
 
-      <div class="grid-2" style="margin-top:8px;">
+      <div class="grid-3" style="margin-top:8px;">
+        <label class="field">
+          음계 블록 스타일
+          <select id="blockStyle">
+            <option value="standard">기본 직사각형</option>
+            <option value="piano">🎹 피아노 건반형</option>
+            <option value="neon">✨ 네온 글로우</option>
+            <option value="keycap">🧊 입체 키캡</option>
+          </select>
+        </label>
+        <label class="field">
+          배경 질감(텍스처)
+          <select id="bgTexture">
+            <option value="none">없음 (깔끔한 단색)</option>
+            <option value="carbon">카본 파이버</option>
+            <option value="grid">레트로 픽셀 그리드</option>
+            <option value="stripes">대각선 스트라이프</option>
+            <option value="dots">은은한 도트 망점</option>
+          </select>
+        </label>
         <label class="field">
           하단 캐릭터 아이콘
           <select id="iconMode">
@@ -1051,11 +1077,13 @@
             <option value="none">아이콘 없음</option>
           </select>
         </label>
-        <div class="checkbox-row" style="align-items:center; margin-top:14px;">
-          <label><input type="checkbox" id="hideOctaveOnSheet" checked /> 옥타브 숨김</label>
-          <label><input type="checkbox" id="showSharpLabel" /> 반음(#) 글자</label>
-          <label><input type="checkbox" id="showCenterLine" checked /> 정음 선</label>
-        </div>
+      </div>
+
+      <div class="checkbox-row" style="margin-top:8px;">
+        <label><input type="checkbox" id="highlightC" checked /> ★ 도(C) 옥타브 강조</label>
+        <label><input type="checkbox" id="hideOctaveOnSheet" checked /> 옥타브 숨김</label>
+        <label><input type="checkbox" id="showSharpLabel" /> 반음(#) 글자</label>
+        <label><input type="checkbox" id="showCenterLine" checked /> 정음 눈금선</label>
       </div>
     </div>
 
@@ -1336,8 +1364,8 @@
 <div class="toast-msg" id="toastMsg"></div>
 
 <script>
-const STORAGE_KEY = 'otamatone_overlay_v9_state';
-const PREV_KEYS = ['otamatone_overlay_v8_state', 'otamatone_overlay_v7_state', 'otamatone_overlay_v6_state', 'otamatone_overlay_v5_state'];
+const STORAGE_KEY = 'otamatone_overlay_v10_state';
+const PREV_KEYS = ['otamatone_overlay_v9_state', 'otamatone_overlay_v8_state', 'otamatone_overlay_v7_state', 'otamatone_overlay_v6_state', 'otamatone_overlay_v5_state'];
 
 const MODEL_PRESETS = {
   deluxe: { length: 230, width: 13, wrapWidth: 52 },
@@ -1482,7 +1510,11 @@ function createDefaultDevice(idx = 1, overrides = {}) {
     wrapImageData: '',
     wrapImageFit: 'slice',
     wrapImageOpacity: 100,
+    wrapBadgeText: 'CUSTOM EDITION',
     showWrapFoldLines: true,
+    blockStyle: 'standard',
+    bgTexture: 'none',
+    highlightC: true,
     customColors: {
       bg: '#1e293b',
       naturalFill: '#38bdf8',
@@ -1589,7 +1621,7 @@ function updateWrapUIState() {
       bd.innerHTML = `<span>⚠️ 중앙 폭이 너무 좁습니다 (${centerW}mm). 좌/우 폭을 줄이세요.</span>`;
     } else {
       bd.style.color = '#1d4ed8';
-      bd.innerHTML = `<span>구성: 좌 ${sideW}mm(◀) | 중앙 ${centerW}mm | 우 ${sideW}mm(▶)</span><span>총 ${totalW}mm</span>`;
+      bd.innerHTML = `<span>구성: 좌 ${sideW}mm | 중앙 ${centerW}mm | 우 ${sideW}mm</span><span>총 ${totalW}mm</span>`;
     }
     const bStyle = document.getElementById('wrapBackStyle').value;
     document.getElementById('wrapCustomTextBox').style.display = bStyle === 'custom_text' ? 'block' : 'none';
@@ -1690,7 +1722,11 @@ function syncFormFromActiveDevice() {
   document.getElementById('wrapImageOpacity').value = d.wrapImageOpacity !== undefined ? d.wrapImageOpacity : 100;
   document.getElementById('wrapImgOpacityVal').textContent = d.wrapImageOpacity !== undefined ? d.wrapImageOpacity : 100;
   updateWrapImagePreviewUI(d);
+  document.getElementById('wrapBadgeText').value = d.wrapBadgeText !== undefined ? d.wrapBadgeText : 'CUSTOM EDITION';
   document.getElementById('showWrapFoldLines').checked = d.showWrapFoldLines !== false;
+  document.getElementById('blockStyle').value = d.blockStyle || 'standard';
+  document.getElementById('bgTexture').value = d.bgTexture || 'none';
+  document.getElementById('highlightC').checked = d.highlightC !== false;
   document.getElementById('modelPreset').value = d.modelPreset || 'custom';
   document.getElementById('themeSelect').value = (d.theme === 'custom' || THEMES[d.theme]) ? d.theme : 'pacman';
   const cc = d.customColors || { bg:'#1e293b', naturalFill:'#38bdf8', naturalText:'#0f172a', sharpFill:'#0f172a', sharpText:'#e2e8f0', lineColor:'#facc15' };
@@ -1728,7 +1764,11 @@ function syncActiveDeviceFromForm() {
   d.wrapImageFit = document.getElementById('wrapImageFit').value;
   d.wrapImageOpacity = parseInt(document.getElementById('wrapImageOpacity').value, 10) || 100;
   document.getElementById('wrapImgOpacityVal').textContent = d.wrapImageOpacity;
+  d.wrapBadgeText = document.getElementById('wrapBadgeText').value;
   d.showWrapFoldLines = document.getElementById('showWrapFoldLines').checked;
+  d.blockStyle = document.getElementById('blockStyle').value;
+  d.bgTexture = document.getElementById('bgTexture').value;
+  d.highlightC = document.getElementById('highlightC').checked;
   d.modelPreset = document.getElementById('modelPreset').value;
   d.theme = document.getElementById('themeSelect').value;
   d.customColors = {
@@ -2528,10 +2568,91 @@ function buildPacmanGhost(cx, cy, s, color) {
   `;
 }
 
+function buildPacmanCherry(cx, cy, s) {
+  return `
+    <g transform="translate(${cx}, ${cy})">
+      <path d="M ${-s*0.42} ${s*0.2} Q ${-s*0.1} ${-s*0.6} ${s*0.35} ${-s*0.85} Q ${s*0.1} ${-s*0.3} ${s*0.42} ${s*0.25}" fill="none" stroke="#4ade80" stroke-width="${(s*0.22).toFixed(2)}" stroke-linecap="round" />
+      <circle cx="${-s*0.45}" cy="${s*0.38}" r="${s*0.44}" fill="#ef4444" />
+      <circle cx="${s*0.42}" cy="${s*0.46}" r="${s*0.44}" fill="#dc2626" />
+      <circle cx="${-s*0.58}" cy="${s*0.24}" r="${s*0.12}" fill="#ffffff" opacity="0.85" />
+      <circle cx="${s*0.29}" cy="${s*0.32}" r="${s*0.12}" fill="#ffffff" opacity="0.85" />
+    </g>
+  `;
+}
+
+function isLightHex(hex) {
+  const clean = String(hex || '').replace('#', '');
+  if (clean.length !== 6) return false;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return (r * 299 + g * 587 + b * 114) / 1000 > 165;
+}
+
+function buildBgTextureDefsAndRect(textureType, themeBg, x, y, w, h, rx) {
+  if (!textureType || textureType === 'none') return { defs: '', overlay: '' };
+  const pid = `tex_${textureType}_${Math.random().toString(36).slice(2, 8)}`;
+  const ink = isLightHex(themeBg) ? '#0f172a' : '#ffffff';
+  let pat = '';
+
+  if (textureType === 'carbon') {
+    pat = `
+      <pattern id="${pid}" width="3.2" height="3.2" patternUnits="userSpaceOnUse">
+        <rect x="0" y="0" width="1.6" height="1.6" fill="${ink}" opacity="0.09" />
+        <rect x="1.6" y="1.6" width="1.6" height="1.6" fill="${ink}" opacity="0.09" />
+        <path d="M 0 1.6 L 1.6 0 M 1.6 3.2 L 3.2 1.6" stroke="${ink}" stroke-width="0.25" opacity="0.08" />
+      </pattern>
+    `;
+  } else if (textureType === 'grid') {
+    pat = `
+      <pattern id="${pid}" width="2.8" height="2.8" patternUnits="userSpaceOnUse">
+        <path d="M 2.8 0 L 0 0 0 2.8" fill="none" stroke="${ink}" stroke-width="0.22" opacity="0.14" />
+      </pattern>
+    `;
+  } else if (textureType === 'stripes') {
+    pat = `
+      <pattern id="${pid}" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="4" stroke="${ink}" stroke-width="1.3" opacity="0.09" />
+      </pattern>
+    `;
+  } else if (textureType === 'dots') {
+    pat = `
+      <pattern id="${pid}" width="2.8" height="2.8" patternUnits="userSpaceOnUse">
+        <circle cx="1.4" cy="1.4" r="0.45" fill="${ink}" opacity="0.16" />
+      </pattern>
+    `;
+  }
+  return {
+    defs: `<defs>${pat}</defs>`,
+    overlay: `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" ry="${rx}" fill="url(#${pid})" />`
+  };
+}
+
+function buildMiniBadgeSvg(text, midX, y, maxW, theme) {
+  const clean = (text || '').trim();
+  if (!clean || maxW < 8) return '';
+  const pillW = Math.min(maxW - 2.6, Math.max(10, clean.length * 1.45 + 3));
+  const pillH = 3.8;
+  const fSize = Math.min(2.0, (pillW - 2) / Math.max(4, clean.length * 0.68));
+  const stroke = theme.iconColor || '#ffffff';
+  return `
+    <g>
+      <rect x="${(midX - pillW / 2).toFixed(2)}" y="${(y - pillH / 2).toFixed(2)}" width="${pillW.toFixed(2)}" height="${pillH}" rx="1.9" fill="${theme.bg}" fill-opacity="0.82" stroke="${stroke}" stroke-width="0.32" />
+      <text x="${midX}" y="${y}" font-size="${fSize.toFixed(2)}" font-weight="800" letter-spacing="0.25" text-anchor="middle" dominant-baseline="central" fill="${stroke}" font-family="sans-serif">${escapeHtml(clean)}</text>
+    </g>
+  `;
+}
+
 // Center Back Panel Theme Artwork for Full-Wrap Mode
 function buildWrapCenterArt(themeKey, theme, cxStart, centerW, totalLen, backStyle, dev) {
-  if (centerW < 4 || backStyle === 'solid') return '';
+  if (centerW < 4) return '';
   const midX = cxStart + centerW / 2;
+  const badgeText = (dev && dev.wrapBadgeText ? dev.wrapBadgeText : '').trim();
+  const bottomBadge = badgeText ? buildMiniBadgeSvg(badgeText, midX, totalLen - 6.2, centerW, theme) : '';
+
+  if (backStyle === 'solid') {
+    return bottomBadge ? `<g>${bottomBadge}</g>` : '';
+  }
 
   if (backStyle === 'custom_image') {
     if (!dev || !dev.wrapImageData) {
@@ -2562,7 +2683,8 @@ function buildWrapCenterArt(themeKey, theme, cxStart, centerW, totalLen, backSty
         <line x1="${cxStart + centerW - 1.8}" y1="6" x2="${cxStart + centerW - 1.8}" y2="${totalLen - 6}" stroke="${accent}" stroke-width="0.3" opacity="0.35" />
         ${buildBottomIcon(theme.iconType, midX, 15, Math.min(5.2, centerW * 0.26), accent)}
         <text x="${midX}" y="${totalLen / 2}" font-size="${fSize.toFixed(1)}" font-weight="900" letter-spacing="1.2" text-anchor="middle" dominant-baseline="central" fill="${accent}" font-family="'Pretendard', sans-serif" transform="rotate(90 ${midX} ${totalLen / 2})">${escapeHtml(txt)}</text>
-        ${buildBottomIcon(theme.iconType, midX, totalLen - 15, Math.min(5.2, centerW * 0.26), accent)}
+        ${buildBottomIcon(theme.iconType, midX, totalLen - (badgeText ? 17 : 15), Math.min(5.0, centerW * 0.25), accent)}
+        ${bottomBadge}
       </g>
     `;
   }
@@ -2576,7 +2698,7 @@ function buildWrapCenterArt(themeKey, theme, cxStart, centerW, totalLen, backSty
       dots += `<circle cx="${midX}" cy="${y + stepY / 2}" r="0.9" fill="${theme.iconColor}" opacity="0.5" />`;
       dots += `<circle cx="${midX + centerW * 0.25}" cy="${y}" r="0.7" fill="${accent}" opacity="0.35" />`;
     }
-    return `<g>${dots}</g>`;
+    return `<g>${dots}${bottomBadge}</g>`;
   }
 
   if (backStyle === 'minimal_logo') {
@@ -2587,7 +2709,8 @@ function buildWrapCenterArt(themeKey, theme, cxStart, centerW, totalLen, backSty
         <line x1="${cxStart + centerW - 1.8}" y1="6" x2="${cxStart + centerW - 1.8}" y2="${totalLen - 6}" stroke="${accent}" stroke-width="0.3" opacity="0.35" />
         ${buildBottomIcon(theme.iconType, midX, 16, Math.min(5.5, centerW * 0.28), theme.iconColor)}
         <text x="${midX}" y="${totalLen / 2}" font-size="${Math.min(5.8, centerW * 0.28)}" font-weight="900" letter-spacing="1.4" text-anchor="middle" dominant-baseline="central" fill="${accent}" opacity="0.88" font-family="sans-serif" transform="rotate(90 ${midX} ${totalLen / 2})">OTAMATONE · ${theme.label}</text>
-        ${buildBottomIcon(theme.iconType, midX, totalLen - 16, Math.min(5.5, centerW * 0.28), theme.iconColor)}
+        ${buildBottomIcon(theme.iconType, midX, totalLen - (badgeText ? 18 : 16), Math.min(5.2, centerW * 0.26), theme.iconColor)}
+        ${bottomBadge}
       </g>
     `;
   }
@@ -2605,33 +2728,37 @@ function buildWrapCenterArt(themeKey, theme, cxStart, centerW, totalLen, backSty
       <rect x="${cxStart + pad + 1.1}" y="4.6" width="${Math.max(1, innerW - 2.2)}" height="${totalLen - 9.2}" rx="1.6" fill="none" stroke="#1d4ed8" stroke-width="0.35" />
     `;
 
+    // Retro Arcade Top Score Header
+    art += `<text x="${midX}" y="8.4" font-size="2.2" font-weight="900" text-anchor="middle" fill="#ef4444" font-family="monospace">1UP</text>`;
+    art += `<text x="${midX}" y="11.2" font-size="2.0" font-weight="800" text-anchor="middle" fill="#ffffff" font-family="monospace">HIGH SCORE</text>`;
+
     // Dots track down the center (skipping areas where characters sit)
     const charYs = [
-      totalLen * 0.14, // Blinky
-      totalLen * 0.30, // Pinky
+      totalLen * 0.17, // Blinky
+      totalLen * 0.32, // Pinky
       totalLen * 0.48, // Pac-Man
-      totalLen * 0.66, // Inky
-      totalLen * 0.82  // Clyde
+      totalLen * 0.64, // Inky
+      totalLen * 0.78, // Clyde
+      totalLen * 0.88  // Cherry bonus fruit
     ];
-    for (let y = 11; y <= totalLen - 11; y += 6.5) {
-      const tooClose = charYs.some(cy => Math.abs(y - cy) < ghostR * 1.9);
+    for (let y = 16; y <= totalLen - 16; y += 6.2) {
+      const tooClose = charYs.some(cy => Math.abs(y - cy) < ghostR * 1.75);
       if (!tooClose) {
-        const isPellet = Math.abs(y - totalLen * 0.06) < 4 || Math.abs(y - totalLen * 0.92) < 4;
-        art += `<circle cx="${midX}" cy="${y}" r="${isPellet ? 1.8 : 0.85}" fill="#fde047" />`;
+        const isPellet = Math.abs(y - totalLen * 0.10) < 4 || Math.abs(y - totalLen * 0.56) < 3.5;
+        art += `<circle cx="${midX}" cy="${y}" r="${isPellet ? 1.7 : 0.8}" fill="#fde047" />`;
       }
     }
 
     // Arcade maze side bumpers
-    [0.22, 0.39, 0.57, 0.74].forEach(frac => {
+    [0.245, 0.40, 0.56, 0.71].forEach(frac => {
       const by = totalLen * frac;
-      art += `<rect x="${cxStart + pad + 1.8}" y="${by - 2.2}" width="2.0" height="4.4" rx="0.8" fill="none" stroke="#2563eb" stroke-width="0.45" />`;
-      art += `<rect x="${cxStart + centerW - pad - 3.8}" y="${by - 2.2}" width="2.0" height="4.4" rx="0.8" fill="none" stroke="#2563eb" stroke-width="0.45" />`;
+      art += `<rect x="${cxStart + pad + 1.8}" y="${by - 2.1}" width="1.9" height="4.2" rx="0.8" fill="none" stroke="#2563eb" stroke-width="0.45" />`;
+      art += `<rect x="${cxStart + centerW - pad - 3.7}" y="${by - 2.1}" width="1.9" height="4.2" rx="0.8" fill="none" stroke="#2563eb" stroke-width="0.45" />`;
     });
 
-    // Ghosts & Pac-Man chasing upward
+    // Ghosts, Pac-Man & Cherry bonus item
     art += buildPacmanGhost(midX, charYs[0], ghostR, '#ef4444'); // Blinky
     art += buildPacmanGhost(midX, charYs[1], ghostR, '#f472b6'); // Pinky
-    // Pac-Man facing UP toward ghosts
     art += `
       <g transform="translate(${midX}, ${charYs[2]}) rotate(-90)">
         <path d="M 0 0 L ${pacR * 0.86} ${-pacR * 0.5} A ${pacR} ${pacR} 0 1 0 ${pacR * 0.86} ${pacR * 0.5} Z" fill="#ffdf00" />
@@ -2640,9 +2767,14 @@ function buildWrapCenterArt(themeKey, theme, cxStart, centerW, totalLen, backSty
     `;
     art += buildPacmanGhost(midX, charYs[3], ghostR, '#38bdf8'); // Inky
     art += buildPacmanGhost(midX, charYs[4], ghostR, '#fb923c'); // Clyde
+    art += buildPacmanCherry(midX, charYs[5], Math.min(3.5, centerW * 0.16));
 
-    // Retro READY! text at bottom
-    art += `<text x="${midX}" y="${totalLen - 8.5}" font-size="2.8" font-weight="900" text-anchor="middle" fill="#ffdf00" font-family="monospace">READY!</text>`;
+    // Bottom badge or READY!
+    if (badgeText) {
+      art += buildMiniBadgeSvg(badgeText, midX, totalLen - 6.8, centerW, theme);
+    } else {
+      art += `<text x="${midX}" y="${totalLen - 7.0}" font-size="2.7" font-weight="900" text-anchor="middle" fill="#ffdf00" font-family="monospace">READY!</text>`;
+    }
     return `<g>${art}</g>`;
   }
 
@@ -2703,16 +2835,24 @@ function buildWrapCenterArt(themeKey, theme, cxStart, centerW, totalLen, backSty
     ${buildBottomIcon(theme.iconType, midX, totalLen * 0.32, Math.min(4.2, centerW * 0.21), accent)}
     <text x="${midX}" y="${totalLen * 0.52}" font-size="${Math.min(5.2, centerW * 0.26)}" font-weight="900" letter-spacing="1.2" text-anchor="middle" dominant-baseline="central" fill="${accent}" opacity="0.9" font-family="sans-serif" transform="rotate(90 ${midX} ${totalLen * 0.52})">${theme.label}</text>
     ${buildBottomIcon(theme.iconType, midX, totalLen * 0.74, Math.min(4.2, centerW * 0.21), accent)}
-    ${buildBottomIcon(theme.iconType, midX, totalLen - 16, Math.min(5.2, centerW * 0.26), accent)}
+    ${buildBottomIcon(theme.iconType, midX, totalLen - (badgeText ? 18 : 16), Math.min(5.0, centerW * 0.25), accent)}
+    ${bottomBadge}
   `;
   return `<g>${art}</g>`;
 }
 
-function buildCropMarks(w, h) {
-  const m = 2.8;
-  const g = 1.0;
+function buildCropMarks(w, h, bleed = 0, foldXs = []) {
+  const m = 3.0;
+  const g = Math.max(1.0, bleed + 0.6);
+  let foldTicks = '';
+  foldXs.forEach(fx => {
+    foldTicks += `
+      <line x1="${fx}" y1="${-g - m * 0.8}" x2="${fx}" y2="${-g}" stroke="#94a3b8" stroke-width="0.25" />
+      <line x1="${fx}" y1="${h + g}" x2="${fx}" y2="${h + g + m * 0.8}" stroke="#94a3b8" stroke-width="0.25" />
+    `;
+  });
   return `
-    <g stroke="#64748b" stroke-width="0.25">
+    <g stroke="#475569" stroke-width="0.28">
       <line x1="${-g - m}" y1="0" x2="${-g}" y2="0" />
       <line x1="0" y1="${-g - m}" x2="0" y2="${-g}" />
       <line x1="${w + g}" y1="0" x2="${w + g + m}" y2="0" />
@@ -2721,6 +2861,7 @@ function buildCropMarks(w, h) {
       <line x1="0" y1="${h + g}" x2="0" y2="${h + g + m}" />
       <line x1="${w + g}" y1="${h}" x2="${w + g + m}" y2="${h}" />
       <line x1="${w}" y1="${h + g}" x2="${w}" y2="${h + g + m}" />
+      ${foldTicks}
     </g>
   `;
 }
@@ -2787,9 +2928,9 @@ function buildTempRulerSvg(baseWidth, totalLen, capShape, scaleFactor, style, sh
 
 // Reusable note column renderer (used for single strip AND left/right sides of wrap)
 function buildNoteColumnSvg(offsetX, colW, totalLen, sorted, theme, opts) {
-  const { pointerDir, showSharp, showLine, labelMode, hideOct, minTopBound, maxBotBound } = opts;
+  const { ribbonSide, showSharp, showLine, labelMode, hideOct, minTopBound, maxBotBound, blockStyle, highlightC } = opts;
   const padX = 1.0;
-  const blockW = Math.max(3, colW - padX * 2);
+  const fullBlockW = Math.max(3, colW - padX * 2);
 
   let blocks = '';
   let prevBotY = minTopBound;
@@ -2809,36 +2950,77 @@ function buildNoteColumnSvg(offsetX, colW, totalLen, sorted, theme, opts) {
 
     let fill = n.isSharp ? theme.sharpFill : theme.naturalFill;
     if (!n.isSharp && fill === 'rainbow') fill = RAINBOW_COLORS[idx % RAINBOW_COLORS.length];
-    const textColor = n.isSharp ? theme.sharpText : theme.naturalText;
+    let textColor = n.isSharp ? theme.sharpText : theme.naturalText;
     const displayLabel = (n.isSharp && !showSharp) ? '' : formatNoteLabelForDevice(n.name, labelMode, hideOct);
 
+    // Check if this is natural C (도) for octave highlight
+    const parsed = parseNoteName(n.name);
+    const isOctaveC = !!(highlightC && parsed && parsed.base === 'C' && !n.isSharp);
+
+    // Compute block geometry based on blockStyle
+    let bx = offsetX + padX;
+    let bw = fullBlockW;
+    if (blockStyle === 'piano' && n.isSharp) {
+      bw = Math.max(2.6, fullBlockW * 0.64);
+      if (ribbonSide === 'right') {
+        bx = offsetX + padX + (fullBlockW - bw);
+      } else if (ribbonSide === 'none') {
+        bx = offsetX + padX + (fullBlockW - bw) / 2;
+      }
+      // ribbonSide === 'left' stays anchored at offsetX + padX
+    }
+
+    const rCorner = Math.min(1.0, h * 0.25);
     const baseFont = displayLabel.length >= 4 ? 2.4 : (displayLabel.length >= 3 ? 2.75 : 3.3);
-    const fontSize = Math.max(1.65, Math.min(baseFont, h * 0.58));
+    const fontSize = Math.max(1.65, Math.min(baseFont, h * 0.58, bw * 0.52));
     const labelY = Math.max(topY + fontSize * 0.6, Math.min(topY + h - fontSize * 0.6, n.mm));
 
-    const tickLen = Math.min(1.7, blockW * 0.18);
+    // Render block body according to style
+    let rectSvg = '';
+    if (blockStyle === 'neon') {
+      const neonCol = n.isSharp ? (theme.sharpText || '#38bdf8') : fill;
+      textColor = neonCol;
+      rectSvg = `
+        <rect x="${bx}" y="${topY}" width="${bw}" height="${h}" rx="${rCorner}" fill="${theme.bg}" stroke="${neonCol}" stroke-width="0.58" />
+        <rect x="${bx + 0.35}" y="${topY + 0.35}" width="${Math.max(1, bw - 0.7)}" height="${Math.max(1, h - 0.7)}" rx="${Math.max(0.3, rCorner - 0.25)}" fill="${neonCol}" fill-opacity="0.14" />
+      `;
+    } else if (blockStyle === 'keycap') {
+      const capStroke = isOctaveC ? theme.lineColor : 'rgba(0,0,0,0.22)';
+      rectSvg = `
+        <rect x="${bx}" y="${topY + 0.35}" width="${bw}" height="${h}" rx="${rCorner}" fill="#000000" fill-opacity="0.32" />
+        <rect x="${bx}" y="${topY}" width="${bw}" height="${Math.max(1.5, h - 0.2)}" rx="${rCorner}" fill="${fill}" stroke="${capStroke}" stroke-width="${isOctaveC ? 0.5 : 0.22}" />
+        <line x1="${bx + rCorner}" y1="${topY + 0.32}" x2="${bx + bw - rCorner}" y2="${topY + 0.32}" stroke="#ffffff" stroke-opacity="0.48" stroke-width="0.32" stroke-linecap="round" />
+      `;
+    } else if (blockStyle === 'piano') {
+      const pStroke = n.isSharp ? 'rgba(255,255,255,0.25)' : (isOctaveC ? theme.lineColor : 'rgba(15,23,42,0.18)');
+      rectSvg = `<rect x="${bx}" y="${topY}" width="${bw}" height="${h}" rx="${Math.min(0.8, rCorner)}" fill="${fill}" stroke="${pStroke}" stroke-width="${isOctaveC ? 0.55 : 0.25}" />`;
+    } else {
+      rectSvg = `<rect x="${bx}" y="${topY}" width="${bw}" height="${h}" rx="${rCorner}" fill="${fill}" ${isOctaveC ? `stroke="${theme.lineColor}" stroke-width="0.55"` : ''} />`;
+    }
+
+    // Octave C (도) small star marker
+    let cMarkSvg = '';
+    if (isOctaveC && h >= 3.2) {
+      const starX = ribbonSide === 'left' ? (bx + bw - 1.35) : (bx + 1.35);
+      const starY = topY + Math.min(1.45, h * 0.28);
+      cMarkSvg = `<circle cx="${starX.toFixed(2)}" cy="${starY.toFixed(2)}" r="0.62" fill="${theme.lineColor}" />`;
+    }
+
+    // Clean side tick marks only (no triangles!)
+    const tickLen = Math.min(1.65, bw * 0.18);
     let ticksSvg = '';
     if (showLine) {
       ticksSvg = `
-        <line x1="${offsetX + padX}" y1="${n.mm}" x2="${offsetX + padX + tickLen}" y2="${n.mm}" stroke="${theme.lineColor}" stroke-width="0.55" />
-        <line x1="${offsetX + padX + blockW - tickLen}" y1="${n.mm}" x2="${offsetX + padX + blockW}" y2="${n.mm}" stroke="${theme.lineColor}" stroke-width="0.55" />
+        <line x1="${bx}" y1="${n.mm}" x2="${bx + tickLen}" y2="${n.mm}" stroke="${theme.lineColor}" stroke-width="0.55" />
+        <line x1="${bx + bw - tickLen}" y1="${n.mm}" x2="${bx + bw}" y2="${n.mm}" stroke="${theme.lineColor}" stroke-width="0.55" />
       `;
     }
 
-    let pointerSvg = '';
-    const ptrH = Math.min(1.15, h * 0.28);
-    const ptrW = 1.4;
-    if (pointerDir === 'right') {
-      pointerSvg = `<polygon points="${offsetX + colW - 0.15},${n.mm} ${offsetX + colW - 0.15 - ptrW},${n.mm - ptrH} ${offsetX + colW - 0.15 - ptrW},${n.mm + ptrH}" fill="${theme.lineColor}" />`;
-    } else if (pointerDir === 'left') {
-      pointerSvg = `<polygon points="${offsetX + 0.15},${n.mm} ${offsetX + 0.15 + ptrW},${n.mm - ptrH} ${offsetX + 0.15 + ptrW},${n.mm + ptrH}" fill="${theme.lineColor}" />`;
-    }
-
     blocks += `
-      <rect x="${offsetX + padX}" y="${topY}" width="${blockW}" height="${h}" rx="${Math.min(1.0, h * 0.25)}" fill="${fill}" />
+      ${rectSvg}
       ${ticksSvg}
-      ${pointerSvg}
-      ${displayLabel ? `<text x="${offsetX + colW / 2}" y="${labelY}" font-size="${fontSize.toFixed(2)}" font-weight="800" text-anchor="middle" dominant-baseline="central" fill="${textColor}" font-family="sans-serif">${displayLabel}</text>` : ''}
+      ${cMarkSvg}
+      ${displayLabel ? `<text x="${(bx + bw / 2).toFixed(2)}" y="${labelY}" font-size="${fontSize.toFixed(2)}" font-weight="800" text-anchor="middle" dominant-baseline="central" fill="${textColor}" font-family="sans-serif">${displayLabel}</text>` : ''}
     `;
   });
 
@@ -2858,6 +3040,9 @@ function buildSingleDeviceStripSvg(dev, themeKey, theme, overrideLabelMode, glob
   const iconMode = dev.iconMode || 'theme';
   const hideOct = dev.hideOctaveOnSheet !== false;
   const labelMode = overrideLabelMode || dev.labelMode || 'ko';
+  const blockStyle = dev.blockStyle || 'standard';
+  const bgTexture = dev.bgTexture || 'none';
+  const highlightC = dev.highlightC !== false;
   const sorted = [...(dev.notes || [])].sort((a, b) => a.mm - b.mm);
 
   const rx = isWrap
@@ -2875,16 +3060,17 @@ function buildSingleDeviceStripSvg(dev, themeKey, theme, overrideLabelMode, glob
   const iconType = iconMode === 'none' ? 'none' : (iconMode === 'smile' ? 'smile' : theme.iconType);
 
   let innerSvg = '';
+  let foldXs = [];
 
   if (isWrap) {
     const centerW = Math.max(0, totalW - sideW * 2);
-    // Left strip: outer edge x=0 touches ribbon sensor -> pointer points LEFT (◀)
+    // Left strip: outer edge x=0 touches ribbon sensor
     innerSvg += buildNoteColumnSvg(0, sideW, totalLen, sorted, theme, {
-      pointerDir: 'left', showSharp, showLine, labelMode, hideOct, minTopBound, maxBotBound
+      ribbonSide: 'left', showSharp, showLine, labelMode, hideOct, minTopBound, maxBotBound, blockStyle, highlightC
     });
-    // Right strip: outer edge x=totalW touches ribbon sensor -> pointer points RIGHT (▶)
+    // Right strip: outer edge x=totalW touches ribbon sensor
     innerSvg += buildNoteColumnSvg(totalW - sideW, sideW, totalLen, sorted, theme, {
-      pointerDir: 'right', showSharp, showLine, labelMode, hideOct, minTopBound, maxBotBound
+      ribbonSide: 'right', showSharp, showLine, labelMode, hideOct, minTopBound, maxBotBound, blockStyle, highlightC
     });
     // Bottom icons on left & right strips
     if (iconType !== 'none') {
@@ -2894,31 +3080,35 @@ function buildSingleDeviceStripSvg(dev, themeKey, theme, overrideLabelMode, glob
     // Center back theme design
     innerSvg += buildWrapCenterArt(themeKey, theme, sideW, centerW, totalLen, dev.wrapBackStyle || 'theme_art', dev);
 
-    // Optional subtle fold/boundary guide lines
+    // End-only fold ticks placed outside the sticker (keeps printed surface 100% clean)
     if (dev.showWrapFoldLines !== false && centerW > 2) {
-      innerSvg += `
-        <line x1="${sideW}" y1="0" x2="${sideW}" y2="${totalLen}" stroke="#ffffff" stroke-opacity="0.28" stroke-width="0.25" stroke-dasharray="1.5,1.5" />
-        <line x1="${totalW - sideW}" y1="0" x2="${totalW - sideW}" y2="${totalLen}" stroke="#ffffff" stroke-opacity="0.28" stroke-width="0.25" stroke-dasharray="1.5,1.5" />
-      `;
+      foldXs = [sideW, totalW - sideW];
     }
   } else {
-    const pointerDir = attachSide === 'left' ? 'right' : (attachSide === 'right' ? 'left' : 'none');
+    const ribbonSide = attachSide === 'left' ? 'right' : (attachSide === 'right' ? 'left' : 'none');
     innerSvg += buildNoteColumnSvg(0, sideW, totalLen, sorted, theme, {
-      pointerDir, showSharp, showLine, labelMode, hideOct, minTopBound, maxBotBound
+      ribbonSide, showSharp, showLine, labelMode, hideOct, minTopBound, maxBotBound, blockStyle, highlightC
     });
     innerSvg += buildBottomIcon(iconType, sideW / 2, totalLen - sideW * 0.55, sideW * 0.34, theme.iconColor);
   }
 
-  const bleedRect = bleed > 0
-    ? `<rect x="${-bleed}" y="${-bleed}" width="${totalW + bleed * 2}" height="${totalLen + bleed * 2}" rx="${rx + (capShape === 'capsule' ? bleed : 0)}" ry="${rx + (capShape === 'capsule' ? bleed : 0)}" fill="${theme.bg}" />`
-    : '';
+  const bgX = bleed > 0 ? -bleed : 0;
+  const bgY = bleed > 0 ? -bleed : 0;
+  const bgW = totalW + bleed * 2;
+  const bgH = totalLen + bleed * 2;
+  const bgRx = rx + (capShape === 'capsule' && bleed > 0 ? bleed : 0);
+  const tex = buildBgTextureDefsAndRect(bgTexture, theme.bg, bgX, bgY, bgW, bgH, bgRx);
+
+  // When bleed > 0, no dashed line or border is drawn on the sticker itself; outer corner crop marks handle cutting cleanly.
+  const mainRectStroke = bleed > 0 ? 'none' : (isLightHex(theme.bg) ? '#94a3b8' : 'none');
 
   return `
     <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${(totalW * scaleFactor).toFixed(3)}mm" height="${(totalLen * scaleFactor).toFixed(3)}mm" viewBox="0 0 ${totalW} ${totalLen}" style="overflow:visible; flex-shrink:0;">
-      ${bleedRect}
-      <rect x="0" y="0" width="${totalW}" height="${totalLen}" rx="${rx}" ry="${rx}" fill="${theme.bg}" stroke="${theme.border}" stroke-width="0.35" ${bleed > 0 ? 'stroke-dasharray="1.2,0.8"' : ''} />
+      ${tex.defs}
+      <rect x="${bgX}" y="${bgY}" width="${bgW}" height="${bgH}" rx="${bgRx}" ry="${bgRx}" fill="${theme.bg}" stroke="${mainRectStroke}" stroke-width="${mainRectStroke === 'none' ? 0 : 0.25}" />
+      ${tex.overlay}
       ${innerSvg}
-      ${showCropMarks ? buildCropMarks(totalW, totalLen) : ''}
+      ${showCropMarks ? buildCropMarks(totalW, totalLen, bleed, foldXs) : ''}
     </svg>
   `;
 }
@@ -3064,7 +3254,7 @@ function renderStrips() {
         : `OTAMATONE CUSTOM OVERLAY — ${activeDevicesPrinted[0] ? activeDevicesPrinted[0].name : activeDev.name}`;
     document.getElementById('sheetMeta').textContent = `A4 (210×297mm) · ${devSummary}`;
     document.getElementById('footerGuideText').textContent =
-      '※ 전체 랩핑은 좌측 끝(◀)을 리본 센서 경계에 맞춰 상단(0mm)부터 붙인 뒤 뒷면을 감아 반대쪽 경계에 붙이세요.';
+      '※ 전체 랩핑은 한쪽 끝을 리본 센서 경계에 맞춰 상단(0mm)부터 붙인 뒤 뒷면을 감아 반대쪽 경계에 붙이세요.';
   }
 
   document.getElementById('footerScaleText').textContent =
@@ -3119,7 +3309,7 @@ function renderAll() {
 /* ---------------- Persistence (localStorage + JSON) ---------------- */
 function collectAllState() {
   return {
-    version: 9,
+    version: 10,
     activeDeviceIdx,
     printMode: document.getElementById('printMode').value,
     tempRulerStyle: document.getElementById('tempRulerStyle').value,
@@ -3172,7 +3362,11 @@ function applySingleDeviceData(targetDev, data) {
   if (data.wrapImageData !== undefined) targetDev.wrapImageData = data.wrapImageData;
   if (data.wrapImageFit) targetDev.wrapImageFit = data.wrapImageFit;
   if (data.wrapImageOpacity !== undefined) targetDev.wrapImageOpacity = parseInt(data.wrapImageOpacity, 10);
+  if (data.wrapBadgeText !== undefined) targetDev.wrapBadgeText = data.wrapBadgeText;
   if (typeof data.showWrapFoldLines === 'boolean') targetDev.showWrapFoldLines = data.showWrapFoldLines;
+  if (data.blockStyle) targetDev.blockStyle = data.blockStyle;
+  if (data.bgTexture) targetDev.bgTexture = data.bgTexture;
+  if (typeof data.highlightC === 'boolean') targetDev.highlightC = data.highlightC;
   if (data.modelPreset) targetDev.modelPreset = data.modelPreset;
   if (data.theme && (data.theme === 'custom' || THEMES[data.theme])) targetDev.theme = data.theme;
   if (data.customColors && typeof data.customColors === 'object') targetDev.customColors = { ...targetDev.customColors, ...data.customColors };
@@ -3456,7 +3650,8 @@ async function tryLoadFromShareHash() {
 /* ---------------- Event Binding & Init ---------------- */
 [
   'wrapTotalWidth', 'wrapBackStyle', 'wrapCustomText', 'wrapCustomTextSize',
-  'wrapImageFit', 'wrapImageOpacity', 'showWrapFoldLines',
+  'wrapImageFit', 'wrapImageOpacity', 'wrapBadgeText', 'showWrapFoldLines',
+  'blockStyle', 'bgTexture', 'highlightC',
   'themeSelect', 'ccBg', 'ccNaturalFill', 'ccNaturalText', 'ccSharpFill', 'ccSharpText', 'ccLineColor',
   'capShapeSelect', 'attachSide', 'totalLength', 'stripWidth',
   'labelMode', 'iconMode', 'hideOctaveOnSheet', 'showSharpLabel', 'showCenterLine'
