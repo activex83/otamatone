@@ -105,7 +105,7 @@
     font-weight: 600;
     color: #475569;
   }
-  input[type="number"], input[type="text"], select {
+  input[type="number"], input[type="text"], textarea, select {
     width: 100%;
     padding: 6px 8px;
     border: 1px solid #cbd5e1;
@@ -783,7 +783,7 @@
       grid-column: 1 / -1;
       height: 34px !important;
     }
-    input[type="number"], input[type="text"], select {
+    input[type="number"], input[type="text"], textarea, select {
       font-size: 16px;
       padding: 8px 9px;
     }
@@ -989,8 +989,8 @@
 
         <div style="margin-top:8px;">
           <label class="field">
-            뒷면 미니 배지 문구 (한정판 느낌 · 비우면 숨김)
-            <input type="text" id="wrapBadgeText" placeholder="예: CUSTOM EDITION / No. 01" maxlength="24" value="CUSTOM EDITION" />
+            뒷면 미니 배지 문구 (최대 2줄 · Enter 줄바꿈 · 비우면 숨김)
+            <textarea id="wrapBadgeText" rows="2" placeholder="예: CUSTOM&#10;EDITION" maxlength="40" style="resize:none; line-height:1.35;">CUSTOM EDITION</textarea>
           </label>
         </div>
 
@@ -2628,17 +2628,62 @@ function buildBgTextureDefsAndRect(textureType, themeBg, x, y, w, h, rx) {
   };
 }
 
-function buildMiniBadgeSvg(text, midX, y, maxW, theme) {
-  const clean = (text || '').trim();
-  if (!clean || maxW < 8) return '';
-  const pillW = Math.min(maxW - 2.6, Math.max(10, clean.length * 1.45 + 3));
-  const pillH = 3.8;
-  const fSize = Math.min(2.0, (pillW - 2) / Math.max(4, clean.length * 0.68));
+function splitBadgeLines(text) {
+  const raw = String(text || '').replace(/\r/g, '').trim();
+  if (!raw) return [];
+  // Explicit newline (Enter)
+  if (raw.includes('\n')) {
+    return raw.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 2);
+  }
+  // Auto-wrap if a single line is long (> 11 chars)
+  if (raw.length > 11) {
+    const words = raw.split(/\s+/);
+    if (words.length >= 2) {
+      let bestIdx = 1;
+      let bestDiff = Infinity;
+      for (let i = 1; i < words.length; i++) {
+        const l1 = words.slice(0, i).join(' ');
+        const l2 = words.slice(i).join(' ');
+        const d = Math.abs(l1.length - l2.length);
+        if (d < bestDiff) { bestDiff = d; bestIdx = i; }
+      }
+      return [words.slice(0, bestIdx).join(' '), words.slice(bestIdx).join(' ')];
+    }
+    const mid = Math.ceil(raw.length / 2);
+    return [raw.slice(0, mid), raw.slice(mid)];
+  }
+  return [raw];
+}
+
+function buildMiniBadgeSvg(text, midX, baseY, maxW, theme) {
+  const lines = splitBadgeLines(text);
+  if (!lines.length || maxW < 8) return '';
+
+  const isTwoLine = lines.length >= 2;
+  const maxChars = Math.max(...lines.map(l => l.length));
+  const pillW = Math.min(maxW - 4.8, Math.max(10, maxChars * 1.42 + 3.2));
+  const pillH = isTwoLine ? 6.4 : 3.8;
+  // Move up more when 2 lines so bottom edge never overlaps frame
+  const cy = isTwoLine ? (baseY - 1.5) : baseY;
+  const fSize = Math.min(isTwoLine ? 1.85 : 2.0, (pillW - 2.2) / Math.max(4, maxChars * 0.68));
   const stroke = theme.iconColor || '#ffffff';
+  const rx = isTwoLine ? 1.8 : 1.9;
+
+  let textSvg = '';
+  if (isTwoLine) {
+    const lineGap = 2.35;
+    textSvg = `
+      <text x="${midX}" y="${(cy - lineGap / 2).toFixed(2)}" font-size="${fSize.toFixed(2)}" font-weight="800" letter-spacing="0.2" text-anchor="middle" dominant-baseline="central" fill="${stroke}" font-family="sans-serif">${escapeHtml(lines[0])}</text>
+      <text x="${midX}" y="${(cy + lineGap / 2).toFixed(2)}" font-size="${fSize.toFixed(2)}" font-weight="800" letter-spacing="0.2" text-anchor="middle" dominant-baseline="central" fill="${stroke}" font-family="sans-serif">${escapeHtml(lines[1])}</text>
+    `;
+  } else {
+    textSvg = `<text x="${midX}" y="${cy.toFixed(2)}" font-size="${fSize.toFixed(2)}" font-weight="800" letter-spacing="0.25" text-anchor="middle" dominant-baseline="central" fill="${stroke}" font-family="sans-serif">${escapeHtml(lines[0])}</text>`;
+  }
+
   return `
     <g>
-      <rect x="${(midX - pillW / 2).toFixed(2)}" y="${(y - pillH / 2).toFixed(2)}" width="${pillW.toFixed(2)}" height="${pillH}" rx="1.9" fill="${theme.bg}" fill-opacity="0.82" stroke="${stroke}" stroke-width="0.32" />
-      <text x="${midX}" y="${y}" font-size="${fSize.toFixed(2)}" font-weight="800" letter-spacing="0.25" text-anchor="middle" dominant-baseline="central" fill="${stroke}" font-family="sans-serif">${escapeHtml(clean)}</text>
+      <rect x="${(midX - pillW / 2).toFixed(2)}" y="${(cy - pillH / 2).toFixed(2)}" width="${pillW.toFixed(2)}" height="${pillH}" rx="${rx}" fill="${theme.bg}" fill-opacity="0.86" stroke="${stroke}" stroke-width="0.32" />
+      ${textSvg}
     </g>
   `;
 }
@@ -2648,7 +2693,9 @@ function buildWrapCenterArt(themeKey, theme, cxStart, centerW, totalLen, backSty
   if (centerW < 4) return '';
   const midX = cxStart + centerW / 2;
   const badgeText = (dev && dev.wrapBadgeText ? dev.wrapBadgeText : '').trim();
-  const bottomBadge = badgeText ? buildMiniBadgeSvg(badgeText, midX, totalLen - 6.2, centerW, theme) : '';
+  const badgeLineCount = splitBadgeLines(badgeText).length;
+  const bottomBadge = badgeText ? buildMiniBadgeSvg(badgeText, midX, totalLen - 8.4, centerW, theme) : '';
+  const botIconOffset = badgeLineCount >= 2 ? 21 : (badgeLineCount === 1 ? 19 : 16);
 
   if (backStyle === 'solid') {
     return bottomBadge ? `<g>${bottomBadge}</g>` : '';
@@ -2683,7 +2730,7 @@ function buildWrapCenterArt(themeKey, theme, cxStart, centerW, totalLen, backSty
         <line x1="${cxStart + centerW - 1.8}" y1="6" x2="${cxStart + centerW - 1.8}" y2="${totalLen - 6}" stroke="${accent}" stroke-width="0.3" opacity="0.35" />
         ${buildBottomIcon(theme.iconType, midX, 15, Math.min(5.2, centerW * 0.26), accent)}
         <text x="${midX}" y="${totalLen / 2}" font-size="${fSize.toFixed(1)}" font-weight="900" letter-spacing="1.2" text-anchor="middle" dominant-baseline="central" fill="${accent}" font-family="'Pretendard', sans-serif" transform="rotate(90 ${midX} ${totalLen / 2})">${escapeHtml(txt)}</text>
-        ${buildBottomIcon(theme.iconType, midX, totalLen - (badgeText ? 17 : 15), Math.min(5.0, centerW * 0.25), accent)}
+        ${buildBottomIcon(theme.iconType, midX, totalLen - botIconOffset, Math.min(5.0, centerW * 0.25), accent)}
         ${bottomBadge}
       </g>
     `;
@@ -2709,7 +2756,7 @@ function buildWrapCenterArt(themeKey, theme, cxStart, centerW, totalLen, backSty
         <line x1="${cxStart + centerW - 1.8}" y1="6" x2="${cxStart + centerW - 1.8}" y2="${totalLen - 6}" stroke="${accent}" stroke-width="0.3" opacity="0.35" />
         ${buildBottomIcon(theme.iconType, midX, 16, Math.min(5.5, centerW * 0.28), theme.iconColor)}
         <text x="${midX}" y="${totalLen / 2}" font-size="${Math.min(5.8, centerW * 0.28)}" font-weight="900" letter-spacing="1.4" text-anchor="middle" dominant-baseline="central" fill="${accent}" opacity="0.88" font-family="sans-serif" transform="rotate(90 ${midX} ${totalLen / 2})">OTAMATONE · ${theme.label}</text>
-        ${buildBottomIcon(theme.iconType, midX, totalLen - (badgeText ? 18 : 16), Math.min(5.2, centerW * 0.26), theme.iconColor)}
+        ${buildBottomIcon(theme.iconType, midX, totalLen - botIconOffset, Math.min(5.2, centerW * 0.26), theme.iconColor)}
         ${bottomBadge}
       </g>
     `;
@@ -2738,8 +2785,8 @@ function buildWrapCenterArt(themeKey, theme, cxStart, centerW, totalLen, backSty
       totalLen * 0.32, // Pinky
       totalLen * 0.48, // Pac-Man
       totalLen * 0.64, // Inky
-      totalLen * 0.78, // Clyde
-      totalLen * 0.88  // Cherry bonus fruit
+      totalLen * 0.76, // Clyde
+      totalLen * (badgeLineCount >= 2 ? 0.855 : 0.87)  // Cherry bonus fruit
     ];
     for (let y = 16; y <= totalLen - 16; y += 6.2) {
       const tooClose = charYs.some(cy => Math.abs(y - cy) < ghostR * 1.75);
@@ -2771,9 +2818,9 @@ function buildWrapCenterArt(themeKey, theme, cxStart, centerW, totalLen, backSty
 
     // Bottom badge or READY!
     if (badgeText) {
-      art += buildMiniBadgeSvg(badgeText, midX, totalLen - 6.8, centerW, theme);
+      art += buildMiniBadgeSvg(badgeText, midX, totalLen - 9.0, centerW, theme);
     } else {
-      art += `<text x="${midX}" y="${totalLen - 7.0}" font-size="2.7" font-weight="900" text-anchor="middle" fill="#ffdf00" font-family="monospace">READY!</text>`;
+      art += `<text x="${midX}" y="${totalLen - 8.5}" font-size="2.7" font-weight="900" text-anchor="middle" fill="#ffdf00" font-family="monospace">READY!</text>`;
     }
     return `<g>${art}</g>`;
   }
@@ -2835,7 +2882,7 @@ function buildWrapCenterArt(themeKey, theme, cxStart, centerW, totalLen, backSty
     ${buildBottomIcon(theme.iconType, midX, totalLen * 0.32, Math.min(4.2, centerW * 0.21), accent)}
     <text x="${midX}" y="${totalLen * 0.52}" font-size="${Math.min(5.2, centerW * 0.26)}" font-weight="900" letter-spacing="1.2" text-anchor="middle" dominant-baseline="central" fill="${accent}" opacity="0.9" font-family="sans-serif" transform="rotate(90 ${midX} ${totalLen * 0.52})">${theme.label}</text>
     ${buildBottomIcon(theme.iconType, midX, totalLen * 0.74, Math.min(4.2, centerW * 0.21), accent)}
-    ${buildBottomIcon(theme.iconType, midX, totalLen - (badgeText ? 18 : 16), Math.min(5.0, centerW * 0.25), accent)}
+    ${buildBottomIcon(theme.iconType, midX, totalLen - botIconOffset, Math.min(5.0, centerW * 0.25), accent)}
     ${bottomBadge}
   `;
   return `<g>${art}</g>`;
@@ -2973,7 +3020,7 @@ function buildNoteColumnSvg(offsetX, colW, totalLen, sorted, theme, opts) {
     const rCorner = Math.min(1.0, h * 0.25);
     const baseFont = displayLabel.length >= 4 ? 2.4 : (displayLabel.length >= 3 ? 2.75 : 3.3);
     const fontSize = Math.max(1.65, Math.min(baseFont, h * 0.58, bw * 0.52));
-    const labelY = Math.max(topY + fontSize * 0.6, Math.min(topY + h - fontSize * 0.6, n.mm));
+    const labelY = topY + h / 2;
 
     // Render block body according to style
     let rectSvg = '';
