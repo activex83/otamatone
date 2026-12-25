@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>오타마톤 맞춤형 음계 시트지 생성기 v10 (피아노·네온·텍스처 · 끝단 재단선 · 튜너)</title>
+<title>오타마톤 맞춤형 시트지 & 연주 연습기 v11 (AI 악보 · MIDI · 마이크 연동)</title>
 <style>
   :root {
     --bg: #f4f6f9;
@@ -805,7 +805,249 @@
     }
   }
 
+
+  /* Desktop Mode Switcher & Practice Stage */
+  .mode-switch-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .mode-switch-btn {
+    flex: 1;
+    padding: 8px 10px;
+    border: none;
+    background: transparent;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .mode-switch-btn.active {
+    background: #ffffff;
+    color: var(--accent);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+  .practice-stage {
+    display: none;
+    padding: 20px;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+  body.view-practice .app {
+    display: none !important;
+  }
+  body.view-practice .practice-stage {
+    display: block !important;
+  }
+
+  .practice-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    background: #ffffff;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .practice-grid {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .practice-panel {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .practice-visual-card {
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 12px;
+    padding: 14px;
+    border: 1px solid #1e293b;
+  }
+  .practice-hud {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .hud-box {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .hud-label {
+    font-size: 10.5px;
+    color: #94a3b8;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .hud-value {
+    font-size: 22px;
+    font-weight: 900;
+    color: #f8fafc;
+    line-height: 1.15;
+  }
+  .hud-value.now-note { color: #4ade80; }
+  .hud-value.next-note { color: #38bdf8; font-size: 18px; }
+  .hud-sub {
+    font-size: 11px;
+    color: #cbd5e1;
+    margin-top: 3px;
+  }
+  .practice-board {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 10px;
+    background: #020617;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    padding: 10px;
+    height: 460px;
+    position: relative;
+    overflow: hidden;
+  }
+  .practice-strip-col {
+    position: relative;
+    height: 100%;
+    background: #111827;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    overflow: hidden;
+  }
+  .p-block {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.08s, box-shadow 0.08s, filter 0.08s;
+  }
+  .p-block:hover { filter: brightness(1.15); }
+  .p-block.is-now {
+    box-shadow: 0 0 0 2.5px #ffffff, 0 0 14px #4ade80 !important;
+    transform: scale(1.04);
+    z-index: 5;
+  }
+  .p-block.is-next {
+    box-shadow: 0 0 0 1.8px #38bdf8;
+    z-index: 3;
+  }
+  .practice-canvas-wrap {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #0b1120;
+    border: 1px solid #1e293b;
+  }
+  #practiceCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .practice-countdown {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(2, 6, 23, 0.72);
+    font-size: 56px;
+    font-weight: 900;
+    color: #facc15;
+    z-index: 20;
+    pointer-events: none;
+  }
+  .practice-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    max-height: 120px;
+    overflow-y: auto;
+    margin-top: 12px;
+    padding: 8px;
+    background: #1e293b;
+    border-radius: 8px;
+    border: 1px solid #334155;
+  }
+  .p-chip {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: #0f172a;
+    color: #cbd5e1;
+    border: 1px solid #334155;
+    cursor: pointer;
+    user-select: none;
+  }
+  .p-chip.rest { opacity: 0.55; font-style: italic; }
+  .p-chip.active { background: #16a34a; color: #ffffff; border-color: #4ade80; }
+  .p-chip.in-loop { border-color: #f59e0b; background: #451a03; color: #fde68a; }
+  .p-chip.active.in-loop { background: #16a34a; color: #ffffff; border-color: #fde047; }
+  .p-chip.unmapped { border-color: #ef4444; color: #fca5a5; }
+  .wait-mic-status {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  @media (max-width: 1024px) {
+    .mobile-tabs {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+    .practice-stage {
+      padding: 12px 10px 32px;
+    }
+    .practice-grid {
+      grid-template-columns: 1fr;
+    }
+    .practice-board {
+      height: 390px;
+      grid-template-columns: 82px 1fr;
+    }
+    .practice-hud {
+      grid-template-columns: 1fr 1fr;
+    }
+    .practice-hud .hud-box:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
   @media print {
+    .practice-stage, .mode-switch-bar { display: none !important; }
+    body.view-practice .app { display: block !important; }
+    body.view-practice .stage { display: block !important; }
     @page { size: A4 portrait; margin: 0; }
     html, body {
       width: 210mm;
@@ -835,15 +1077,20 @@
 <body class="mobile-view-editor">
 <nav class="mobile-tabs" id="mobileTabs">
   <button type="button" class="mobile-tab-btn active" id="tabBtnEditor" onclick="setMobileView('editor')">⚙️ 설정 · 튜너</button>
-  <button type="button" class="mobile-tab-btn" id="tabBtnPreview" onclick="setMobileView('preview')">📄 A4 미리보기 · 인쇄</button>
+  <button type="button" class="mobile-tab-btn" id="tabBtnPreview" onclick="setMobileView('preview')">📄 A4 인쇄</button>
+  <button type="button" class="mobile-tab-btn" id="tabBtnPractice" onclick="setMobileView('practice')">🎮 연주 연습</button>
 </nav>
 <div class="app">
   <aside class="sidebar">
     <h1>
-      <span>🎵 오타마톤 맞춤 시트지 v10</span>
+      <span>🎵 오타마톤 시트지 & 연습기 v11</span>
       <span class="save-badge" id="saveBadge">자동 저장됨</span>
     </h1>
     <p class="subtitle">한쪽 면 띠는 물론, 리본 센서 제외 <b>전체 둘레 랩핑(52mm)</b>으로 좌우 음계 + 뒷면 테마 디자인까지 한 번에 제작합니다.</p>
+    <div class="mode-switch-bar">
+      <button type="button" class="mode-switch-btn active" id="deskBtnDesign" onclick="setAppMode('design')">🎨 시트지 제작</button>
+      <button type="button" class="mode-switch-btn" id="deskBtnPractice" onclick="setAppMode('practice')">🎮 연주 연습 모드</button>
+    </div>
 
     <!-- 0. MULTI-DEVICE PROFILE MANAGER -->
     <div class="card device-card">
@@ -1360,6 +1607,139 @@
     </div>
   </main>
 </div>
+
+
+<!-- ==================== PRACTICE MODE STAGE ==================== -->
+<section class="practice-stage" id="practiceStage">
+  <div class="practice-header">
+    <div>
+      <div style="font-size:17px; font-weight:800; color:#0f172a;">🎮 오타마톤 연주 연습기 (<span id="practiceDeviceName">기기 1</span> 연동)</div>
+      <div style="font-size:12px; color:#64748b; margin-top:2px;">내 기기에 실측해 둔 음계 위치(mm)에 맞춰 실시간으로 누를 자리를 표시합니다.</div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="primary" onclick="setAppMode('design')">← 시트지 제작으로 돌아가기</button>
+    </div>
+  </div>
+
+  <div class="practice-grid">
+    <!-- Left Controls -->
+    <div class="practice-panel">
+      <div class="card-title" style="margin-bottom:8px;">1. 연습곡 선택 & 악보 불러오기</div>
+
+      <label class="field" style="margin-bottom:8px;">
+        기본 연습곡 프리셋
+        <select id="practiceSongSelect" onchange="loadSelectedPresetSong()">
+          <option value="twinkle">⭐ 반짝반짝 작은별</option>
+          <option value="birthday">🎂 생일축하노래</option>
+          <option value="pacman">👾 팩맨 오프닝 테마</option>
+          <option value="schoolbell">🔔 학교종이 땡땡땡</option>
+          <option value="canon">🎻 캐논 변주곡 도입부</option>
+          <option value="custom">✏️ 직접 입력 / 불러온 악보</option>
+        </select>
+      </label>
+
+      <div class="btn-row" style="margin-bottom:8px;">
+        <button type="button" class="purple" style="flex:1;" onclick="copyAiScorePrompt()" title="Gemini나 ChatGPT에 붙여넣어 악보를 생성할 수 있는 프롬프트를 복사합니다">🤖 AI 악보 프롬프트 복사</button>
+        <button type="button" class="amber" style="flex:1;" onclick="document.getElementById('midiFileInput').click()">🎹 MIDI(.mid) 열기</button>
+        <input type="file" id="midiFileInput" accept=".mid,.midi" style="display:none" onchange="onMidiFileUpload(event)" />
+      </div>
+
+      <label class="field" style="margin-bottom:8px;">
+        악보 텍스트 (음이름:박자 · R은 쉼표)
+        <textarea id="practiceScoreInput" rows="3" style="font-family:monospace; font-size:12px; line-height:1.4;" oninput="parseAndRenderPracticeScore()"></textarea>
+      </label>
+
+      <div class="grid-2" style="margin-bottom:10px; align-items:end;">
+        <label class="field">
+          키 이조 (<span id="transposeVal">0</span> 반음)
+          <input type="range" id="practiceTranspose" min="-12" max="12" step="1" value="0" oninput="onTransposeChange()" />
+        </label>
+        <button type="button" class="success" style="height:31px; font-size:11.5px;" onclick="autoFitTransposeToDevice()">✨ 내 기기 자동 맞춤</button>
+      </div>
+
+      <hr style="border:none; border-top:1px solid #e2e8f0; margin:10px 0;" />
+
+      <div class="card-title" style="margin-bottom:8px;">2. 재생 · 속도 · 구간 반복</div>
+
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button type="button" class="success" id="pPlayBtn" style="flex:1.4; height:36px; font-size:13.5px;" onclick="togglePracticePlay()">▶ 연주 시작</button>
+        <button type="button" class="danger" style="flex:0.8; height:36px;" onclick="stopPractice()">⏹ 정지</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:8px; align-items:end;">
+        <label class="field">
+          템포 BPM (<span id="bpmVal">100</span>)
+          <input type="range" id="practiceBpm" min="40" max="200" step="2" value="100" oninput="document.getElementById('bpmVal').textContent=this.value" />
+        </label>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button type="button" class="icon-btn" onclick="setPracticeSpeed(0.5)">0.5x</button>
+          <button type="button" class="icon-btn" onclick="setPracticeSpeed(0.75)">0.75x</button>
+          <button type="button" class="icon-btn" onclick="setPracticeSpeed(1.0)">1.0x</button>
+          <button type="button" class="icon-btn" onclick="setPracticeSpeed(1.25)">1.25x</button>
+        </div>
+      </div>
+
+      <div class="checkbox-row" style="margin-bottom:10px;">
+        <label><input type="checkbox" id="pSoundGuide" checked /> 🔊 가이드 멜로디</label>
+        <label><input type="checkbox" id="pMetronome" checked /> 🥁 메트로놈</label>
+        <label><input type="checkbox" id="pCountIn" checked /> ⏱️ 4박 준비</label>
+        <label><input type="checkbox" id="pWaitMode" onchange="onWaitModeToggle()" /> 🎙️ 마이크 기다려주기</label>
+      </div>
+
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-size:11.5px; font-weight:700; color:#334155;">🔁 구간 반복 (A-B Loop)</span>
+          <label style="font-size:11.5px; display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+            <input type="checkbox" id="pLoopEnabled" onchange="renderPracticeChips()" /> 반복 켜기
+          </label>
+        </div>
+        <div class="grid-2">
+          <label class="field">시작 음 번호 (A)<input type="number" id="pLoopA" min="1" value="1" oninput="renderPracticeChips()" /></label>
+          <label class="field">끝 음 번호 (B)<input type="number" id="pLoopB" min="1" value="8" oninput="renderPracticeChips()" /></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Visual Board -->
+    <div class="practice-visual-card">
+      <div class="practice-hud">
+        <div class="hud-box">
+          <div class="hud-label">지금 누를 음</div>
+          <div class="hud-value now-note" id="pHudNow">--</div>
+          <div class="hud-sub" id="pHudNowMm">대기 중</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-label">다음 음 예고</div>
+          <div class="hud-value next-note" id="pHudNext">--</div>
+          <div class="hud-sub" id="pHudProgress">0 / 0</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-label">내 기기 매칭률</div>
+          <div class="hud-value" id="pHudMatch" style="font-size:18px; color:#facc15;">--</div>
+          <div class="hud-sub" id="pHudMatchSub">실측 음계 기준</div>
+        </div>
+      </div>
+
+      <div class="practice-board">
+        <div class="practice-strip-col" id="practiceStripCol"></div>
+        <div class="practice-canvas-wrap">
+          <canvas id="practiceCanvas"></canvas>
+          <div class="practice-countdown" id="practiceCountdown">4</div>
+        </div>
+      </div>
+
+      <div class="wait-mic-status" id="waitMicStatusBar">
+        <span id="pMicFeedback">🎙️ 마이크 기다려주기 모드: 꺼짐 (체크 시 정음을 불어야 다음 음으로 이동)</span>
+        <button type="button" class="primary" style="padding:4px 8px; font-size:11px;" id="pMicQuickBtn" onclick="toggleTunerFromPractice()">마이크 켜기</button>
+      </div>
+
+      <div style="font-size:11px; color:#94a3b8; margin-top:8px;">
+        💡 아래 악보 칩을 클릭하면 해당 위치부터 바로 연주할 수 있고, 왼쪽 시트지 블록을 누르면 기준음이 재생됩니다.
+      </div>
+      <div class="practice-chips" id="practiceChips"></div>
+    </div>
+  </div>
+</section>
 
 <div class="toast-msg" id="toastMsg"></div>
 
@@ -2186,6 +2566,7 @@ function updateTunerLoop() {
     const sorted = [...recentFreqs].sort((a, b) => a - b);
     const smoothFreq = sorted[Math.floor(sorted.length / 2)];
     const info = freqToNoteInfo(smoothFreq);
+    if (typeof onPracticeMicPitch === 'function') onPracticeMicPitch(info);
 
     const curNotes = getActiveDevice().notes;
     let displayCents = info.cents;
@@ -3746,17 +4127,903 @@ tryLoadFromShareHash().then(loaded => {
 });
 
 /* ---------------- Mobile Responsive View & A4 Auto-Scale ---------------- */
+function setAppMode(mode) {
+  const isPractice = mode === 'practice';
+  document.body.classList.toggle('view-practice', isPractice);
+  const bDesign = document.getElementById('deskBtnDesign');
+  const bPractice = document.getElementById('deskBtnPractice');
+  if (bDesign) bDesign.classList.toggle('active', !isPractice);
+  if (bPractice) bPractice.classList.toggle('active', isPractice);
+
+  if (isPractice) {
+    document.getElementById('tabBtnEditor').classList.remove('active');
+    document.getElementById('tabBtnPreview').classList.remove('active');
+    document.getElementById('tabBtnPractice').classList.add('active');
+    initPracticeView();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  } else {
+    stopPractice();
+    setMobileView('editor');
+  }
+}
+
 function setMobileView(view) {
+  if (view === 'practice') {
+    setAppMode('practice');
+    return;
+  }
+  document.body.classList.remove('view-practice');
+  const bDesign = document.getElementById('deskBtnDesign');
+  const bPractice = document.getElementById('deskBtnPractice');
+  if (bDesign) bDesign.classList.add('active');
+  if (bPractice) bPractice.classList.remove('active');
+  stopPractice();
+
   const isPreview = view === 'preview';
   document.body.classList.toggle('mobile-view-preview', isPreview);
   document.body.classList.toggle('mobile-view-editor', !isPreview);
   document.getElementById('tabBtnEditor').classList.toggle('active', !isPreview);
   document.getElementById('tabBtnPreview').classList.toggle('active', isPreview);
+  document.getElementById('tabBtnPractice').classList.remove('active');
   if (isPreview) {
     renderStrips();
     requestAnimationFrame(fitA4Preview);
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
+}
+
+/* ==================== PRACTICE MODE ENGINE ==================== */
+const PRESET_SONGS = {
+  twinkle: {
+    name: '반짝반짝 작은별',
+    bpm: 100,
+    score: 'C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2'
+  },
+  birthday: {
+    name: '생일축하노래',
+    bpm: 108,
+    score: 'G4:0.75 G4:0.25 A4:1 G4:1 C5:1 B4:2 G4:0.75 G4:0.25 A4:1 G4:1 D5:1 C5:2 G4:0.75 G4:0.25 G5:1 E5:1 C5:1 B4:1 A4:2 F5:0.75 F5:0.25 E5:1 C5:1 D5:1 C5:2'
+  },
+  pacman: {
+    name: '팩맨 오프닝 테마',
+    bpm: 132,
+    score: 'B4:0.5 B5:0.5 F#5:0.5 D#5:0.5 B5:0.25 F#5:0.75 D#5:1 C5:0.5 C6:0.5 G5:0.5 E5:0.5 C6:0.25 G5:0.75 E5:1 B4:0.5 B5:0.5 F#5:0.5 D#5:0.5 B5:0.25 F#5:0.75 D#5:1 D#5:0.25 E5:0.25 F5:0.5 F5:0.25 F#5:0.25 G5:0.5 G5:0.25 G#5:0.25 A5:0.5 B5:1'
+  },
+  schoolbell: {
+    name: '학교종이 땡땡땡',
+    bpm: 104,
+    score: 'G4:1 G4:1 A4:1 A4:1 G4:1 G4:1 E4:2 G4:1 G4:1 E4:1 E4:1 D4:3 R:1 G4:1 G4:1 A4:1 A4:1 G4:1 G4:1 E4:2 G4:1 E4:1 D4:1 E4:1 C4:3'
+  },
+  canon: {
+    name: '캐논 변주곡 도입부',
+    bpm: 84,
+    score: 'F#5:2 E5:2 D5:2 C#5:2 B4:2 A4:2 B4:2 C#5:2 D5:1 F#5:1 A5:1 G5:1 F#5:1 D5:1 F#5:1 E5:1 D5:1 B4:1 D5:1 A5:1 G5:1 B5:1 A5:1 G5:1 F#5:2'
+  }
+};
+
+let practiceNotes = []; // [{ raw, midi, baseMidi, beats, startBeat, isRest, mappedIdx }]
+let practiceDeviceMap = []; // [{ ...note, vMidi, normTop, normBot, normY }]
+let practicePlaying = false;
+let practicePaused = false;
+let practiceCurrentIdx = 0;
+let practiceBeatCursor = 0;
+let practiceLastTs = 0;
+let practiceRafId = null;
+let practiceCountdownTimer = null;
+let practiceBaseBpm = 100;
+let practiceWaitHoldFrames = 0;
+let practiceLastMetronomeBeat = -1;
+
+// Assign ascending virtual MIDI to user's measured notes (handles both sharp-after and flat-before conventions)
+function buildPracticeDeviceMap() {
+  const dev = getActiveDevice();
+  const totalLen = parseFloat(dev.totalLength) || 230;
+  const sorted = [...(dev.notes || [])].sort((a, b) => a.mm - b.mm);
+
+  let prevMidi = null;
+  const mapped = sorted.map((n, idx) => {
+    const p = parseNoteName(n.name);
+    let vMidi = null;
+    let resolvedName = n.name;
+    if (p) {
+      let semi = p.semi;
+      const hasAccidental = n.name.includes('#') || n.name.includes('♯') || n.name.includes('b') || n.name.includes('♭');
+      // If user checked '#' without writing #/b in the name (e.g. D(sharp) right before D(natural) = Db/C#)
+      if (n.isSharp && !hasAccidental) {
+        const nextN = sorted[idx + 1];
+        const prevN = sorted[idx - 1];
+        const pNext = nextN ? parseNoteName(nextN.name) : null;
+        const pPrev = prevN ? parseNoteName(prevN.name) : null;
+        if (pNext && !nextN.isSharp && pNext.base === p.base) {
+          // Half-step BELOW the following natural note (flat)
+          semi = (semi + 11) % 12;
+        } else if (pPrev && !prevN.isSharp && pPrev.base === p.base) {
+          // Half-step ABOVE the previous natural note (sharp)
+          semi = (semi + 1) % 12;
+        } else {
+          semi = (semi + 1) % 12;
+        }
+      }
+
+      if (p.octave !== null) {
+        vMidi = (p.octave + 1) * 12 + semi;
+      } else {
+        if (prevMidi === null) {
+          // Start around octave 4 (or octave 3 if starting high like A/B)
+          vMidi = 60 + semi;
+        } else {
+          let oct = Math.floor(prevMidi / 12) - 1;
+          let cand = (oct + 1) * 12 + semi;
+          if (cand <= prevMidi) cand += 12;
+          vMidi = cand;
+        }
+      }
+      prevMidi = vMidi;
+      const rSemi = ((vMidi % 12) + 12) % 12;
+      const rOct = Math.floor(vMidi / 12) - 1;
+      resolvedName = `${NOTE_NAMES_SHARP[rSemi]}${rOct}`;
+    }
+    return { ...n, vMidi, resolvedName, idx };
+  });
+
+  // Compute normalized Y bounds (0..1) matching the strip layout
+  const padTop = 0.02;
+  const padBot = 0.96;
+  mapped.forEach((m, idx) => {
+    const prevMm = idx > 0 ? mapped[idx - 1].mm : Math.max(0, m.mm - 12);
+    const nextMm = idx < mapped.length - 1 ? mapped[idx + 1].mm : Math.min(totalLen, m.mm + 12);
+    const topMm = idx > 0 ? (prevMm + m.mm) / 2 : Math.max(0, m.mm - 6);
+    const botMm = idx < mapped.length - 1 ? (m.mm + nextMm) / 2 : Math.min(totalLen, m.mm + 6);
+    m.normTop = Math.max(padTop, Math.min(padBot, topMm / totalLen));
+    m.normBot = Math.max(m.normTop + 0.018, Math.min(padBot, botMm / totalLen));
+    m.normY = (m.normTop + m.normBot) / 2;
+  });
+
+  practiceDeviceMap = mapped;
+  return mapped;
+}
+
+function findMatchingDeviceNoteIdx(targetMidi) {
+  if (targetMidi === null || !practiceDeviceMap.length) return -1;
+  // 1. Exact MIDI match
+  let idx = practiceDeviceMap.findIndex(m => m.vMidi === targetMidi);
+  if (idx !== -1) return idx;
+  // 2. Fallback: same pitch class (octave shifted) if user only measured 1 octave
+  const pc = ((targetMidi % 12) + 12) % 12;
+  let bestIdx = -1;
+  let bestDist = Infinity;
+  practiceDeviceMap.forEach((m, i) => {
+    if (m.vMidi !== null && ((m.vMidi % 12) + 12) % 12 === pc) {
+      const dist = Math.abs(m.vMidi - targetMidi);
+      if (dist < bestDist) { bestDist = dist; bestIdx = i; }
+    }
+  });
+  return bestIdx;
+}
+
+function initPracticeView() {
+  const dev = getActiveDevice();
+  document.getElementById('practiceDeviceName').textContent = dev.name;
+  buildPracticeDeviceMap();
+  renderPracticeStrip();
+  if (!document.getElementById('practiceScoreInput').value.trim()) {
+    loadSelectedPresetSong();
+  } else {
+    parseAndRenderPracticeScore();
+  }
+  updatePracticeMicBtnUI();
+  requestAnimationFrame(drawPracticeCanvas);
+}
+
+function renderPracticeStrip() {
+  const col = document.getElementById('practiceStripCol');
+  const dev = getActiveDevice();
+  const theme = getDeviceThemeObject(dev);
+  col.style.background = theme.bg;
+
+  if (!practiceDeviceMap.length) {
+    col.innerHTML = `<div style="color:#94a3b8;font-size:11px;padding:12px 6px;text-align:center;">실측 음계가<br/>없습니다.<br/>먼저 좌표를<br/>입력하세요.</div>`;
+    return;
+  }
+
+  const labelMode = dev.labelMode || 'ko';
+
+  col.innerHTML = practiceDeviceMap.map((m, idx) => {
+    const topPct = (m.normTop * 100).toFixed(2);
+    const hPct = Math.max(2.0, (m.normBot - m.normTop) * 100 - 0.35).toFixed(2);
+    let fill = m.isSharp ? theme.sharpFill : theme.naturalFill;
+    if (!m.isSharp && fill === 'rainbow') fill = RAINBOW_COLORS[idx % RAINBOW_COLORS.length];
+    const txtColor = m.isSharp ? theme.sharpText : theme.naturalText;
+    const lbl = formatNoteLabelForDevice(m.resolvedName || m.name, labelMode, false);
+    return `
+      <div class="p-block" id="pBlock_${idx}" style="top:${topPct}%; height:${hPct}%; background:${fill}; color:${txtColor};" onclick="playPracticeBlockTone(${idx})" title="${escapeHtml(m.resolvedName || m.name)} (${m.mm}mm)">
+        ${escapeHtml(lbl)}
+      </div>
+    `;
+  }).join('');
+}
+
+function playPracticeBlockTone(idx) {
+  const m = practiceDeviceMap[idx];
+  if (!m || m.vMidi === null) return;
+  playPracticeToneMidi(m.vMidi, 0.55);
+}
+
+function playPracticeToneMidi(midi, durSec = 0.45) {
+  if (midi === null) return;
+  const freq = midiToFreq(midi);
+  if (!toneCtx) toneCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (toneCtx.state === 'suspended') toneCtx.resume();
+  const osc = toneCtx.createOscillator();
+  const gain = toneCtx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(freq, toneCtx.currentTime);
+  const now = toneCtx.currentTime;
+  const d = Math.max(0.1, Math.min(2.5, durSec));
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.24, now + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.16, now + d * 0.7);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + d);
+  osc.connect(gain);
+  gain.connect(toneCtx.destination);
+  osc.start(now);
+  osc.stop(now + d + 0.03);
+}
+
+function playMetronomeClick(accent = false) {
+  if (!toneCtx) toneCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (toneCtx.state === 'suspended') toneCtx.resume();
+  const osc = toneCtx.createOscillator();
+  const gain = toneCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(accent ? 1200 : 880, toneCtx.currentTime);
+  const now = toneCtx.currentTime;
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.exponentialRampToValueAtTime(accent ? 0.16 : 0.09, now + 0.005);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+  osc.connect(gain);
+  gain.connect(toneCtx.destination);
+  osc.start(now);
+  osc.stop(now + 0.06);
+}
+
+function loadSelectedPresetSong() {
+  const key = document.getElementById('practiceSongSelect').value;
+  const song = PRESET_SONGS[key];
+  if (!song) return;
+  document.getElementById('practiceScoreInput').value = song.score;
+  practiceBaseBpm = song.bpm;
+  document.getElementById('practiceBpm').value = song.bpm;
+  document.getElementById('bpmVal').textContent = song.bpm;
+  document.getElementById('practiceTranspose').value = 0;
+  document.getElementById('transposeVal').textContent = '0';
+  parseAndRenderPracticeScore();
+}
+
+function onTransposeChange() {
+  const v = parseInt(document.getElementById('practiceTranspose').value, 10) || 0;
+  document.getElementById('transposeVal').textContent = v > 0 ? `+${v}` : String(v);
+  parseAndRenderPracticeScore();
+}
+
+function autoFitTransposeToDevice() {
+  if (!practiceDeviceMap.length || !practiceNotes.length) {
+    showToast('기기 음계와 악보를 먼저 준비해 주세요.');
+    return;
+  }
+  const devMidis = practiceDeviceMap.map(m => m.vMidi).filter(v => v !== null);
+  if (!devMidis.length) return;
+  const devSet = new Set(devMidis);
+  const songBaseMidis = practiceNotes.filter(n => !n.isRest && n.baseMidi !== null).map(n => n.baseMidi);
+  if (!songBaseMidis.length) return;
+
+  let bestShift = 0;
+  let bestScore = -1;
+  for (let shift = -12; shift <= 12; shift++) {
+    let exactHits = 0;
+    let inRange = 0;
+    const minD = Math.min(...devMidis), maxD = Math.max(...devMidis);
+    songBaseMidis.forEach(m => {
+      const tm = m + shift;
+      if (devSet.has(tm)) exactHits++;
+      if (tm >= minD && tm <= maxD) inRange++;
+    });
+    const score = exactHits * 3 + inRange - Math.abs(shift) * 0.05;
+    if (score > bestScore) { bestScore = score; bestShift = shift; }
+  }
+  document.getElementById('practiceTranspose').value = bestShift;
+  onTransposeChange();
+  showToast(`내 기기 음역대에 맞춰 ${bestShift >= 0 ? '+' : ''}${bestShift} 반음 자동 이조되었습니다.`);
+}
+
+function parseAndRenderPracticeScore() {
+  const raw = document.getElementById('practiceScoreInput').value.trim();
+  const shift = parseInt(document.getElementById('practiceTranspose').value, 10) || 0;
+  const tokens = raw.split(/[\s,]+/).filter(Boolean);
+
+  let beatAcc = 0;
+  const parsed = [];
+  tokens.forEach(tok => {
+    const parts = tok.split(':');
+    const noteStr = (parts[0] || '').trim();
+    const beats = Math.max(0.25, Math.min(8, parseFloat(parts[1]) || 1));
+    if (/^(R|REST|-)$/i.test(noteStr)) {
+      parsed.push({ raw: '쉼표', baseMidi: null, midi: null, beats, startBeat: beatAcc, isRest: true, mappedIdx: -1 });
+      beatAcc += beats;
+      return;
+    }
+    const baseMidi = noteToMidi(noteStr, 4);
+    if (baseMidi !== null) {
+      const midi = baseMidi + shift;
+      const semi = ((midi % 12) + 12) % 12;
+      const oct = Math.floor(midi / 12) - 1;
+      const name = `${NOTE_NAMES_SHARP[semi]}${oct}`;
+      const mappedIdx = findMatchingDeviceNoteIdx(midi);
+      parsed.push({ raw: name, baseMidi, midi, beats, startBeat: beatAcc, isRest: false, mappedIdx });
+      beatAcc += beats;
+    }
+  });
+
+  practiceNotes = parsed;
+  const totalNonRest = parsed.filter(n => !n.isRest).length;
+  const mappedCount = parsed.filter(n => !n.isRest && n.mappedIdx !== -1).length;
+  const pct = totalNonRest ? Math.round((mappedCount / totalNonRest) * 100) : 0;
+
+  document.getElementById('pHudMatch').textContent = totalNonRest ? `${pct}%` : '--';
+  document.getElementById('pHudMatchSub').textContent = totalNonRest ? `${mappedCount}/${totalNonRest}음 매칭` : '악보를 입력하세요';
+
+  // Clamp loop B
+  const loopBEl = document.getElementById('pLoopB');
+  if (parsed.length && (parseInt(loopBEl.value, 10) > parsed.length || parseInt(loopBEl.value, 10) < 1)) {
+    loopBEl.value = Math.min(8, parsed.length);
+  }
+  loopBEl.max = Math.max(1, parsed.length);
+  document.getElementById('pLoopA').max = Math.max(1, parsed.length);
+
+  if (practiceCurrentIdx >= parsed.length) {
+    practiceCurrentIdx = 0;
+    practiceBeatCursor = 0;
+  }
+  renderPracticeChips();
+  updatePracticeHudAndStrip();
+  drawPracticeCanvas();
+}
+
+function getLoopRange() {
+  const enabled = document.getElementById('pLoopEnabled').checked;
+  if (!enabled || !practiceNotes.length) return null;
+  let a = Math.max(0, (parseInt(document.getElementById('pLoopA').value, 10) || 1) - 1);
+  let b = Math.min(practiceNotes.length - 1, (parseInt(document.getElementById('pLoopB').value, 10) || practiceNotes.length) - 1);
+  if (a > b) [a, b] = [b, a];
+  return { a, b };
+}
+
+function renderPracticeChips() {
+  const wrap = document.getElementById('practiceChips');
+  const dev = getActiveDevice();
+  const loop = getLoopRange();
+  wrap.innerHTML = practiceNotes.map((n, i) => {
+    const lbl = n.isRest ? '쉼' : formatNoteLabelForDevice(n.raw, dev.labelMode || 'ko', false);
+    const cls = [
+      'p-chip',
+      n.isRest ? 'rest' : '',
+      i === practiceCurrentIdx ? 'active' : '',
+      (loop && i >= loop.a && i <= loop.b) ? 'in-loop' : '',
+      (!n.isRest && n.mappedIdx === -1) ? 'unmapped' : ''
+    ].filter(Boolean).join(' ');
+    return `<span class="${cls}" onclick="jumpPracticeTo(${i})" title="${i + 1}번 음 (${n.beats}박)">${i + 1}. ${escapeHtml(lbl)}</span>`;
+  }).join('');
+}
+
+function jumpPracticeTo(idx) {
+  if (idx < 0 || idx >= practiceNotes.length) return;
+  practiceCurrentIdx = idx;
+  practiceBeatCursor = practiceNotes[idx].startBeat;
+  practiceWaitHoldFrames = 0;
+  renderPracticeChips();
+  updatePracticeHudAndStrip();
+  drawPracticeCanvas();
+  if (!practiceNotes[idx].isRest && document.getElementById('pSoundGuide').checked) {
+    playPracticeToneMidi(practiceNotes[idx].midi, 0.45);
+  }
+}
+
+function updatePracticeHudAndStrip() {
+  const dev = getActiveDevice();
+  const cur = practiceNotes[practiceCurrentIdx];
+  const nxt = practiceNotes[practiceCurrentIdx + 1];
+
+  // Clear highlights on strip
+  document.querySelectorAll('.p-block').forEach(el => {
+    el.classList.remove('is-now', 'is-next');
+  });
+
+  if (!cur) {
+    document.getElementById('pHudNow').textContent = '--';
+    document.getElementById('pHudNowMm').textContent = '대기 중';
+    document.getElementById('pHudNext').textContent = '--';
+    document.getElementById('pHudProgress').textContent = `0 / ${practiceNotes.length}`;
+    return;
+  }
+
+  const curNameForHud = (!cur.isRest && cur.mappedIdx !== -1 && practiceDeviceMap[cur.mappedIdx]?.resolvedName) ? practiceDeviceMap[cur.mappedIdx].resolvedName : cur.raw;
+  const nowLbl = cur.isRest ? '쉼표' : formatNoteLabelForDevice(curNameForHud, dev.labelMode || 'ko', false);
+  document.getElementById('pHudNow').textContent = nowLbl;
+  if (!cur.isRest && cur.mappedIdx !== -1) {
+    const m = practiceDeviceMap[cur.mappedIdx];
+    document.getElementById('pHudNowMm').textContent = `위치: ${m.mm}mm (${cur.beats}박)`;
+    const el = document.getElementById(`pBlock_${cur.mappedIdx}`);
+    if (el) el.classList.add('is-now');
+  } else {
+    document.getElementById('pHudNowMm').textContent = cur.isRest ? `${cur.beats}박 쉬기` : '내 음계표에 없는 음';
+  }
+
+  if (nxt) {
+    const nxtNameForHud = (!nxt.isRest && nxt.mappedIdx !== -1 && practiceDeviceMap[nxt.mappedIdx]?.resolvedName) ? practiceDeviceMap[nxt.mappedIdx].resolvedName : nxt.raw;
+    const nxtLbl = nxt.isRest ? '쉼표' : formatNoteLabelForDevice(nxtNameForHud, dev.labelMode || 'ko', false);
+    document.getElementById('pHudNext').textContent = nxtLbl;
+    if (!nxt.isRest && nxt.mappedIdx !== -1 && nxt.mappedIdx !== cur.mappedIdx) {
+      const el2 = document.getElementById(`pBlock_${nxt.mappedIdx}`);
+      if (el2) el2.classList.add('is-next');
+    }
+  } else {
+    document.getElementById('pHudNext').textContent = '끝';
+  }
+  document.getElementById('pHudProgress').textContent = `${practiceCurrentIdx + 1} / ${practiceNotes.length}`;
+}
+
+function setPracticeSpeed(mult) {
+  const bpm = Math.max(40, Math.min(200, Math.round(practiceBaseBpm * mult)));
+  document.getElementById('practiceBpm').value = bpm;
+  document.getElementById('bpmVal').textContent = bpm;
+}
+
+function togglePracticePlay() {
+  if (!practiceNotes.length) {
+    showToast('연주할 악보가 없습니다.');
+    return;
+  }
+  if (practicePlaying) {
+    practicePlaying = false;
+    practicePaused = true;
+    if (practiceRafId) cancelAnimationFrame(practiceRafId);
+    document.getElementById('pPlayBtn').textContent = '▶ 이어서 연주';
+    return;
+  }
+  const waitMode = document.getElementById('pWaitMode').checked;
+  if (waitMode && !tunerActive) {
+    startTuner().then(() => updatePracticeMicBtnUI());
+  }
+
+  const loop = getLoopRange();
+  if (!practicePaused) {
+    practiceCurrentIdx = loop ? loop.a : 0;
+    practiceBeatCursor = practiceNotes[practiceCurrentIdx].startBeat;
+  }
+  practicePaused = false;
+  practiceWaitHoldFrames = 0;
+
+  if (document.getElementById('pCountIn').checked && !waitMode) {
+    runCountInThenStart();
+  } else {
+    startPracticeLoopNow();
+  }
+}
+
+function runCountInThenStart() {
+  const overlay = document.getElementById('practiceCountdown');
+  const bpm = parseFloat(document.getElementById('practiceBpm').value) || 100;
+  const beatMs = 60000 / bpm;
+  let count = 4;
+  overlay.style.display = 'flex';
+  overlay.textContent = count;
+  if (document.getElementById('pMetronome').checked) playMetronomeClick(true);
+
+  clearInterval(practiceCountdownTimer);
+  practiceCountdownTimer = setInterval(() => {
+    count--;
+    if (count <= 0) {
+      clearInterval(practiceCountdownTimer);
+      overlay.style.display = 'none';
+      startPracticeLoopNow();
+    } else {
+      overlay.textContent = count;
+      if (document.getElementById('pMetronome').checked) playMetronomeClick(false);
+    }
+  }, beatMs);
+}
+
+function startPracticeLoopNow() {
+  practicePlaying = true;
+  practiceLastTs = performance.now();
+  practiceLastMetronomeBeat = Math.floor(practiceBeatCursor) - 1;
+  document.getElementById('pPlayBtn').textContent = '⏸ 일시정지';
+  triggerCurrentPracticeNoteAudio();
+  renderPracticeChips();
+  updatePracticeHudAndStrip();
+  practiceRafId = requestAnimationFrame(practiceTick);
+}
+
+function stopPractice() {
+  practicePlaying = false;
+  practicePaused = false;
+  clearInterval(practiceCountdownTimer);
+  const ov = document.getElementById('practiceCountdown');
+  if (ov) ov.style.display = 'none';
+  if (practiceRafId) cancelAnimationFrame(practiceRafId);
+  practiceCurrentIdx = 0;
+  practiceBeatCursor = 0;
+  practiceWaitHoldFrames = 0;
+  const btn = document.getElementById('pPlayBtn');
+  if (btn) btn.textContent = '▶ 연주 시작';
+  renderPracticeChips();
+  updatePracticeHudAndStrip();
+  drawPracticeCanvas();
+}
+
+function triggerCurrentPracticeNoteAudio() {
+  const cur = practiceNotes[practiceCurrentIdx];
+  if (!cur || cur.isRest) return;
+  if (document.getElementById('pSoundGuide').checked) {
+    const bpm = parseFloat(document.getElementById('practiceBpm').value) || 100;
+    const durSec = (cur.beats * 60) / bpm;
+    playPracticeToneMidi(cur.midi, durSec * 0.92);
+  }
+}
+
+function practiceTick(ts) {
+  if (!practicePlaying) return;
+  const dtSec = Math.min(0.1, (ts - practiceLastTs) / 1000);
+  practiceLastTs = ts;
+
+  const waitMode = document.getElementById('pWaitMode').checked;
+  const bpm = parseFloat(document.getElementById('practiceBpm').value) || 100;
+  const cur = practiceNotes[practiceCurrentIdx];
+
+  if (!waitMode) {
+    practiceBeatCursor += dtSec * (bpm / 60);
+
+    // Metronome click on each whole beat
+    const wholeBeat = Math.floor(practiceBeatCursor);
+    if (wholeBeat > practiceLastMetronomeBeat) {
+      practiceLastMetronomeBeat = wholeBeat;
+      if (document.getElementById('pMetronome').checked) {
+        playMetronomeClick(wholeBeat % 4 === 0);
+      }
+    }
+
+    if (cur && practiceBeatCursor >= cur.startBeat + cur.beats) {
+      advancePracticeNote();
+    }
+  } else {
+    // In Wait Mode, skip rests automatically
+    if (cur && cur.isRest) {
+      practiceBeatCursor += dtSec * (bpm / 60);
+      if (practiceBeatCursor >= cur.startBeat + cur.beats) {
+        advancePracticeNote();
+      }
+    }
+  }
+
+  drawPracticeCanvas();
+  if (practicePlaying) {
+    practiceRafId = requestAnimationFrame(practiceTick);
+  }
+}
+
+function advancePracticeNote() {
+  const loop = getLoopRange();
+  let nextIdx = practiceCurrentIdx + 1;
+  if (loop && nextIdx > loop.b) {
+    nextIdx = loop.a;
+    practiceBeatCursor = practiceNotes[nextIdx].startBeat;
+  } else if (nextIdx >= practiceNotes.length) {
+    stopPractice();
+    showToast('🎉 연주 완료! 수고하셨습니다.');
+    return;
+  } else {
+    practiceBeatCursor = practiceNotes[nextIdx].startBeat;
+  }
+  practiceCurrentIdx = nextIdx;
+  practiceWaitHoldFrames = 0;
+  renderPracticeChips();
+  updatePracticeHudAndStrip();
+  triggerCurrentPracticeNoteAudio();
+}
+
+function onWaitModeToggle() {
+  const on = document.getElementById('pWaitMode').checked;
+  const fb = document.getElementById('pMicFeedback');
+  if (on) {
+    fb.textContent = '🎙️ 기다려주기 ON — 현재 표시된 음을 정음으로 불면 자동으로 넘어갑니다.';
+    if (!tunerActive) startTuner().then(updatePracticeMicBtnUI);
+  } else {
+    fb.textContent = '🎙️ 마이크 기다려주기 모드: 꺼짐 (체크 시 정음을 불어야 다음 음으로 이동)';
+  }
+}
+
+function toggleTunerFromPractice() {
+  toggleTuner().then(updatePracticeMicBtnUI);
+}
+
+function updatePracticeMicBtnUI() {
+  const btn = document.getElementById('pMicQuickBtn');
+  if (!btn) return;
+  btn.textContent = tunerActive ? '마이크 끄기' : '마이크 켜기';
+  btn.className = tunerActive ? 'danger' : 'primary';
+}
+
+function onPracticeMicPitch(info) {
+  if (!document.body.classList.contains('view-practice')) return;
+  const fb = document.getElementById('pMicFeedback');
+  const waitOn = document.getElementById('pWaitMode').checked;
+  const cur = practiceNotes[practiceCurrentIdx];
+
+  if (!cur || cur.isRest) return;
+  // Compare pitch class or exact MIDI (allow +-28 cents tolerance for Otamatone)
+  const diffCentsExact = Math.round((info.midiFloat - cur.midi) * 100);
+  // Also accept octave-folded match if user plays on Low/Hi switch
+  const diffOctMod = ((diffCentsExact % 1200) + 1800) % 1200 - 600;
+  const absErr = Math.abs(diffOctMod);
+
+  if (absErr <= 28) {
+    fb.innerHTML = `<span style="color:#4ade80;font-weight:700;">✓ 정음 감지! (${info.fullName} · ${diffOctMod >= 0 ? '+' : ''}${diffOctMod}c)</span>`;
+    if (practicePlaying && waitOn) {
+      practiceWaitHoldFrames++;
+      if (practiceWaitHoldFrames >= 3) {
+        practiceWaitHoldFrames = 0;
+        advancePracticeNote();
+      }
+    }
+  } else {
+    practiceWaitHoldFrames = Math.max(0, practiceWaitHoldFrames - 1);
+    const dir = diffOctMod > 0 ? '높음 ↓ 위로 살짝' : '낮음 ↑ 아래로 살짝';
+    fb.innerHTML = `감지: <b>${info.fullName}</b> → <span style="color:#facc15;">${dir} (${diffOctMod >= 0 ? '+' : ''}${diffOctMod}c)</span>`;
+  }
+}
+
+function drawPracticeCanvas() {
+  const canvas = document.getElementById('practiceCanvas');
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width < 10 || rect.height < 10) return;
+
+  const dpr = window.devicePixelRatio || 1;
+  if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const W = rect.width;
+  const H = rect.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // Horizontal guide lines aligned to device notes
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+  ctx.lineWidth = 1;
+  practiceDeviceMap.forEach(m => {
+    const y = m.normY * H;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(W, y);
+    ctx.stroke();
+  });
+
+  // Hit line on the left (x = 24px)
+  const hitX = 24;
+  ctx.strokeStyle = '#4ade80';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(hitX, 0);
+  ctx.lineTo(hitX, H);
+  ctx.stroke();
+
+  // Draw scrolling note bars (window = 8 beats ahead)
+  const pxPerBeat = (W - hitX - 10) / 8;
+  const dev = getActiveDevice();
+  const theme = getDeviceThemeObject(dev);
+  const labelMode = dev.labelMode || 'ko';
+
+  practiceNotes.forEach((n, idx) => {
+    if (n.isRest) return;
+    const relStart = n.startBeat - practiceBeatCursor;
+    const relEnd = relStart + n.beats;
+    if (relEnd < -1 || relStart > 9) return;
+
+    const x = hitX + relStart * pxPerBeat;
+    const w = Math.max(14, n.beats * pxPerBeat - 4);
+
+    let y = H * 0.5;
+    let barH = 16;
+    if (n.mappedIdx !== -1) {
+      const m = practiceDeviceMap[n.mappedIdx];
+      y = m.normY * H;
+      barH = Math.max(12, Math.min(28, (m.normBot - m.normTop) * H * 0.82));
+    } else if (practiceDeviceMap.length && n.midi !== null) {
+      const firstM = practiceDeviceMap[0].vMidi;
+      const lastM = practiceDeviceMap[practiceDeviceMap.length - 1].vMidi;
+      y = (n.midi < firstM) ? 14 : (n.midi > lastM ? H - 14 : H * 0.5);
+    }
+
+    const isNow = idx === practiceCurrentIdx;
+    ctx.fillStyle = isNow ? '#4ade80' : (n.mappedIdx === -1 ? '#ef4444' : (theme.naturalFill === 'rainbow' ? '#38bdf8' : theme.naturalFill));
+    ctx.globalAlpha = isNow ? 1.0 : 0.78;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(x, y - barH / 2, w, barH, 5) : ctx.rect(x, y - barH / 2, w, barH);
+    ctx.fill();
+    ctx.globalAlpha = 1.0;
+
+    if (isNow) {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Note label inside bar
+    ctx.fillStyle = isNow ? '#052e16' : '#0f172a';
+    ctx.font = '700 11px sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    let lbl = formatNoteLabelForDevice(n.raw, labelMode, false);
+    if (n.mappedIdx !== -1) {
+      const m = practiceDeviceMap[n.mappedIdx];
+      if (m && m.resolvedName) {
+        lbl = formatNoteLabelForDevice(m.resolvedName, labelMode, false);
+      }
+    }
+    ctx.fillText(lbl, Math.max(x + 5, hitX + 4), y);
+  });
+}
+
+/* ---------------- AI Prompt Copy & MIDI (.mid) Parser ---------------- */
+async function copyAiScorePrompt() {
+  const dev = getActiveDevice();
+  const midis = practiceDeviceMap.map(m => m.vMidi).filter(v => v !== null);
+  let rangeDesc = 'D4 ~ G5';
+  if (midis.length >= 2) {
+    const minInfo = freqToNoteInfo(midiToFreq(Math.min(...midis)));
+    const maxInfo = freqToNoteInfo(midiToFreq(Math.max(...midis)));
+    rangeDesc = `${minInfo.fullName} ~ ${maxInfo.fullName}`;
+  }
+  const prompt = `오타마톤으로 연주할 "[곡 제목 입력]"의 메인 멜로디 악보를 아래 형식으로 만들어줘.
+- 형식: 음이름:박자 (공백으로 구분, 쉼표는 R:박자)
+- 예시: C4:1 D4:1 E4:1 R:1 G4:2
+- 내 오타마톤 음역대: ${rangeDesc} (이 범위에 맞게 이조해줘)
+- 다른 설명 없이 악보 텍스트 한 줄만 출력해줘.`;
+
+  try {
+    await navigator.clipboard.writeText(prompt);
+    showToast('AI 악보 요청 프롬프트가 복사되었습니다! Gemini/ChatGPT에 붙여넣으세요.');
+  } catch (e) {
+    prompt && alert(prompt);
+  }
+}
+
+// Lightweight Standard MIDI File (.mid) Melody Extractor
+function onMidiFileUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const notesOut = parseMidiMelody(new Uint8Array(ev.target.result));
+      if (!notesOut.length) {
+        alert('MIDI 파일에서 멜로디 음표를 찾지 못했습니다.');
+        return;
+      }
+      document.getElementById('practiceSongSelect').value = 'custom';
+      document.getElementById('practiceScoreInput').value = notesOut.join(' ');
+      parseAndRenderPracticeScore();
+      autoFitTransposeToDevice();
+      showToast(`MIDI 불러오기 완료! (${notesOut.length}개 음표 추출)`);
+    } catch (err) {
+      alert('MIDI 파일을 분석하는 중 오류가 발생했습니다.');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+  e.target.value = '';
+}
+
+function parseMidiMelody(bytes) {
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let pos = 0;
+  const readStr = (n) => { let s = ''; for (let i = 0; i < n; i++) s += String.fromCharCode(bytes[pos++]); return s; };
+  const readU32 = () => { const v = dv.getUint32(pos); pos += 4; return v; };
+  const readU16 = () => { const v = dv.getUint16(pos); pos += 2; return v; };
+  const readVar = () => {
+    let v = 0, b;
+    do { b = bytes[pos++]; v = (v << 7) | (b & 0x7f); } while (b & 0x80);
+    return v;
+  };
+
+  if (readStr(4) !== 'MThd') throw new Error('Invalid MIDI');
+  readU32(); // header len
+  readU16(); // format
+  const numTracks = readU16();
+  const ppq = readU16() || 480;
+
+  let bestTrackNotes = [];
+
+  for (let t = 0; t < numTracks && pos < bytes.length; t++) {
+    if (readStr(4) !== 'MTrk') break;
+    const trackLen = readU32();
+    const trackEnd = pos + trackLen;
+    let tick = 0;
+    let runningStatus = 0;
+    const active = new Map();
+    const trackNotes = [];
+
+    while (pos < trackEnd) {
+      tick += readVar();
+      let status = bytes[pos];
+      if (status & 0x80) {
+        runningStatus = status;
+        pos++;
+      } else {
+        status = runningStatus;
+      }
+      const type = status & 0xf0;
+      const ch = status & 0x0f;
+
+      if (status === 0xff) {
+        pos++; // meta type
+        const len = readVar();
+        pos += len;
+      } else if (status === 0xf0 || status === 0xf7) {
+        const len = readVar();
+        pos += len;
+      } else if (type === 0x90 || type === 0x80) {
+        const note = bytes[pos++];
+        const vel = bytes[pos++];
+        if (ch === 9) continue; // skip percussion channel
+        if (type === 0x90 && vel > 0) {
+          active.set(note, tick);
+        } else if (active.has(note)) {
+          const start = active.get(note);
+          active.delete(note);
+          trackNotes.push({ note, start, dur: Math.max(ppq / 4, tick - start) });
+        }
+      } else if (type === 0xc0 || type === 0xd0) {
+        pos += 1;
+      } else {
+        pos += 2;
+      }
+    }
+    pos = trackEnd;
+    if (trackNotes.length > bestTrackNotes.length) {
+      bestTrackNotes = trackNotes;
+    }
+  }
+
+  bestTrackNotes.sort((a, b) => a.start - b.start || b.note - a.note);
+  // Keep top melody line (monophonic deduplication)
+  const mono = [];
+  let lastStart = -1;
+  for (const n of bestTrackNotes) {
+    if (Math.abs(n.start - lastStart) < ppq * 0.1) continue;
+    mono.push(n);
+    lastStart = n.start;
+    if (mono.length >= 160) break;
+  }
+
+  const tokens = [];
+  for (let i = 0; i < mono.length; i++) {
+    const n = mono[i];
+    const beats = Math.max(0.25, Math.min(4, Math.round((n.dur / ppq) * 4) / 4));
+    const semi = ((n.note % 12) + 12) % 12;
+    const oct = Math.floor(n.note / 12) - 1;
+    tokens.push(`${NOTE_NAMES_SHARP[semi]}${oct}:${beats}`);
+    if (i < mono.length - 1) {
+      const gap = mono[i + 1].start - (n.start + n.dur);
+      if (gap >= ppq * 0.4) {
+        const rBeats = Math.max(0.5, Math.min(4, Math.round((gap / ppq) * 2) / 2));
+        tokens.push(`R:${rBeats}`);
+      }
+    }
+  }
+  return tokens;
 }
 
 function fitA4Preview() {
